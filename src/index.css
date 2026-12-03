@@ -1,0 +1,206 @@
+@import "tailwindcss";
+
+@theme {
+  /* ── Monochromatic Brand Blue Palette ── */
+  --color-bg: #F8F6F2;
+  --color-soft: #EEF5FB;
+  --color-ink: #07294A;
+  --color-muted: #4F6378;
+  --color-accent: #0B6FB5;
+  --color-accent2: #0B6FB5;
+  --color-accent2d: #3898E2;
+  --color-line: #D8E6F2;
+  --color-deep: #07294A;
+  --color-deep-ink: #E9F2FA;
+  --color-btn-bg: #0B6FB5;
+  --color-btn-ink: #FFFFFF;
+  --color-btn-hover: #084E82;
+  --color-footer: #07294A;
+  --color-ph1: #E4EEF7;
+  --color-ph2: #D2E1EF;
+
+  /* ── Typography: Montserrat Only (All Sections) ── */
+  /* Headings & Subheadings: Montserrat (matches home page) */
+  --font-heading: "Montserrat", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Montserrat", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* Body Content: Montserrat Regular */
+  --font-body: "Montserrat", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Montserrat", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* Navigation & Buttons: Montserrat Medium */
+  --font-nav: "Montserrat", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* ── Base resets ── */
+@layer base {
+  body {
+    font-family: var(--font-body);
+    font-weight: 400; /* Regular */
+    color: var(--color-muted); /* Soft Grey (#556475) */
+    background-color: var(--color-bg); /* Warm creamy tone (#F8F6F2) */
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Headings: Montserrat (consistent with body) */
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-body);
+    font-weight: 600; /* Montserrat SemiBold for headings */
+    color: var(--color-ink); /* Deep Navy (#07294A) */
+    letter-spacing: -0.01em;
+  }
+
+  /* Navigation & Buttons: Montserrat Medium */
+  nav,
+  nav a,
+  nav button,
+  nav span,
+  button,
+  .btn,
+  input[type="submit"],
+  input[type="button"] {
+    font-family: var(--font-nav);
+    font-weight: 500; /* Medium */
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+    transition: opacity 0.2s ease;
+  }
+  a:hover {
+    opacity: 0.7;
+  }
+}
+
+/* Primary CTA Button Utility */
+.btn-primary,
+.btn-cta {
+  background-color: var(--color-btn-bg);
+  color: var(--color-btn-ink);
+  font-family: var(--font-nav);
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+.btn-primary:hover,
+.btn-cta:hover {
+  background-color: var(--color-btn-hover);
+  color: #FFFFFF;
+}
+
+/* ── Image placeholders ── */
+.ph {
+  background-color: var(--color-ph1);
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--color-ph2) 0 14px,
+    var(--color-ph1) 14px 28px
+  );
+  display: flex;
+  align-items: flex-end;
+}
+
+.ph span {
+  margin: 12px;
+  padding: 6px 10px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-line);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+/* Marquee Animation */
+@keyframes scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes scroll-reverse {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+
+.animate-marquee {
+  animation: scroll 40s linear infinite;
+}
+
+.animate-marquee-slow {
+  animation: scroll 65s linear infinite;
+}
+
+.animate-marquee-reverse {
+  animation: scroll-reverse 50s linear infinite;
+}
+
+.animate-marquee:hover, .animate-marquee-slow:hover, .animate-marquee-reverse:hover {
+  animation-play-state: paused;
+}
+
+/* Timeline arrow pulse animation */
+@keyframes arrowPulse {
+  0%, 100% { opacity: 0.3; transform: translateX(0); }
+  50% { opacity: 1; transform: translateX(4px); }
+}
+
+@keyframes arrowPulseReverse {
+  0%, 100% { opacity: 0.3; transform: translateX(0); }
+  50% { opacity: 1; transform: translateX(-4px); }
+}
+
+.animate-arrow {
+  animation: arrowPulse 1.5s ease-in-out infinite;
+}
+
+.animate-arrow-reverse {
+  animation: arrowPulseReverse 1.5s ease-in-out infinite;
+}
+
+/* Thin Scrollbar Utility */
+.thin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #D8E6F2 transparent;
+}
+.thin-scrollbar::-webkit-scrollbar {
+  width: 5px;
+}
+.thin-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.thin-scrollbar::-webkit-scrollbar-thumb {
+  background: #D8E6F2;
+  border-radius: 9999px;
+}
+.thin-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #0B6FB5;
+}
+
+
+/* ── Typography Utilities: All Montserrat ── */
+.font-heading {
+  font-family: var(--font-body);
+  font-weight: 600; /* Montserrat SemiBold */
+}
+
+.font-body {
+  font-family: var(--font-body);
+  font-weight: 400; /* Montserrat Regular */
+}
+
+.font-nav {
+  font-family: var(--font-nav);
+  font-weight: 500; /* Montserrat Medium */
+}
+
+/* ── Project Detail Pages: Headings in Montserrat ── */
+.project-detail-page h1,
+.project-detail-page h2,
+.project-detail-page h3,
+.project-detail-page h4,
+.project-detail-page h5,
+.project-detail-page h6,
+.project-detail-page .font-heading {
+  font-family: var(--font-body) !important;
+  font-weight: 600 !important;
+}
