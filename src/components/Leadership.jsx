@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 // Verified portrait images from src/assets/leadership
 import chairmanImg from '../assets/leadership/chairman.jpeg';
 import viceChairmanImg from '../assets/leadership/vice-chairman.jpeg';
-import mdImg from '../assets/leadership/md.jpeg';
+import mdImg from '../assets/leadership/md.webp';
 import anilImg from '../assets/leadership/anil-kumar.png';
 import saurabhImg from '../assets/leadership/saurabh-tyagi.jpeg';
 import sandeepImg from '../assets/leadership/sandeep-tumula.jpeg';
