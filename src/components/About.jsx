@@ -77,7 +77,7 @@ export default function About() {
                 <ScrollReveal delay={0.6}>
                   <div className="mt-8 md:mt-0">
                     <a
-                      href="#coming-soon"
+                      href="#about-company"
                       className="inline-flex items-center justify-center px-8 py-3 text-[13px] tracking-[0.2em] uppercase font-nav font-medium text-ink border border-ink/30 hover:border-accent hover:text-accent rounded-full transition-all duration-300"
                     >
                       Know More
