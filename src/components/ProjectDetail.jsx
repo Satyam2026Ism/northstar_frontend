@@ -414,6 +414,54 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
                 </span>
               </div>
             </div>
+
+            {(project.permitNo || project.reraLink) && (
+              <div className="mt-7 pt-6 border-t border-line/70 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div>
+                  <span className="block text-[10px] sm:text-[11px] tracking-[0.2em] uppercase text-accent font-body font-semibold mb-1.5">
+                    RERA Number ({project.reraAuthority || 'RERA'})
+                  </span>
+                  <span className="block text-[15px] sm:text-[16px] font-mono font-medium text-ink">
+                    {project.rera}
+                  </span>
+                </div>
+
+                {project.permitNo && (
+                  <div>
+                    <span className="block text-[10px] sm:text-[11px] tracking-[0.2em] uppercase text-accent font-body font-semibold mb-1.5">
+                      {project.permitLabel || 'Building Permit No.'}
+                    </span>
+                    <span className="block text-[15px] sm:text-[16px] font-mono font-medium text-ink break-words">
+                      {project.permitNo}
+                    </span>
+                    {project.permitDate && (
+                      <span className="block text-[12.5px] font-body text-muted mt-1">
+                        {project.permitDateLabel || 'Permit Date'}: {project.permitDate}
+                      </span>
+                    )}
+                  </div>
+                )}
+
+                {project.reraLink && (
+                  <div>
+                    <span className="block text-[10px] sm:text-[11px] tracking-[0.2em] uppercase text-accent font-body font-semibold mb-1.5">
+                      RERA Website
+                    </span>
+                    <a
+                      href={project.reraLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-[14.5px] sm:text-[15.5px] font-body font-medium text-[#0B6FB5] hover:text-ink underline underline-offset-4 transition-colors"
+                    >
+                      <span>{project.reraWebsiteLabel || 'rera.telangana.gov.in'}</span>
+                      <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                      </svg>
+                    </a>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Part C: Lodha Alternating Story Grid (textImgGrid evenRow) */}
@@ -963,6 +1011,45 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
                     <p className="text-[16px] font-medium text-white">Chat with Team</p>
                   </div>
                 </a>
+
+                {(project.permitNo || project.reraLink) && (
+                  <div className="p-4 sm:p-5 rounded-xl bg-white/5 border border-white/10 space-y-2 text-[13px] font-body">
+                    <p className="text-[11px] tracking-[0.18em] uppercase text-[#4FA3E3] font-semibold">
+                      Statutory Disclosures
+                    </p>
+                    {project.rera && (
+                      <p className="text-white/80">
+                        <span className="text-white/55">RERA No. ({project.reraAuthority || 'RERA'}): </span>
+                        <span className="font-mono text-white font-medium">{project.rera}</span>
+                      </p>
+                    )}
+                    {project.permitNo && (
+                      <p className="text-white/80 break-words">
+                        <span className="text-white/55">{project.permitLabel || 'Building Permit No.'}: </span>
+                        <span className="font-mono text-white">{project.permitNo}</span>
+                        {project.permitDate && (
+                          <span className="block text-[12px] text-white/60 mt-0.5">
+                            {project.permitDateLabel || 'Permit Date'}: {project.permitDate}
+                          </span>
+                        )}
+                      </p>
+                    )}
+                    {project.reraLink && (
+                      <p className="text-white/80">
+                        <span className="text-white/55">RERA Website: </span>
+                        <a
+                          href={project.reraLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[#7CC4FA] hover:text-white underline underline-offset-2 font-medium inline-flex items-center gap-1 transition-colors"
+                        >
+                          <span>{project.reraWebsiteLabel || 'rera.telangana.gov.in'}</span>
+                          <span aria-hidden="true">↗</span>
+                        </a>
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
 
