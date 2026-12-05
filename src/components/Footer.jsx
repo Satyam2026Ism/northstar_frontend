@@ -1,8 +1,17 @@
 import React from 'react'
+import { useLenis } from 'lenis/react'
 import logoImg from '../assets/Northstar-logo_webp_file-removebg-preview.webp'
 import credaiLogo from '../assets/credai-hyderabad.png'
 import ciiLogo from '../assets/cii-logo.webp'
 import { siteConfig } from '../siteConfig'
+import {
+  getAboutCompanyTargetSection,
+  isAboutCompanyHash,
+  isDedicatedPageHash,
+  isSectionHash,
+  scrollToSectionById,
+  scrollToTopInstant,
+} from '../utils/hashNavigation'
 
 // Developments directory data
 const addressesData = [
@@ -20,20 +29,18 @@ const companyData = [
   { no: '02', name: 'Our Legacy', href: '#legacy' },
   { no: '03', name: 'Leadership', href: '#leadership' },
   { no: '04', name: 'Awards', href: '#awards' },
-  { no: '05', name: 'Quality Assurance', href: '#coming-soon' },
-  { no: '06', name: 'Careers', href: '#careers' },
-  { no: '07', name: 'Contact Us', href: '#contact' },
+  { no: '05', name: 'Careers', href: '#careers' },
+  { no: '06', name: 'Contact Us', href: '#contact' },
 ];
 
 // Advisory links
 const advisoryData = [
   { name: 'Blogs & Articles', href: '#blogs' },
-  { name: 'Download Masterplans & Brochures', href: '#coming-soon' },
   { name: 'EMI Calculator', href: '#emi-calculator' },
   { name: 'Home Loan Guide', href: '#home-loan-guide' },
   { name: 'NRI Guide', href: '#nri-guide' },
   { name: 'Customer Video Testimonials', href: '#testimonials' },
-  { name: 'Frequently Asked Questions', href: '#coming-soon' },
+  { name: 'Frequently Asked Questions', href: '#faqs' },
 ];
 
 // Industry memberships & affiliations
@@ -53,10 +60,37 @@ const membershipsData = [
 ];
 
 export default function Footer() {
-  const handleFooterLinkClick = () => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-    document.documentElement.scrollTop = 0;
-    document.body.scrollTop = 0;
+  const lenis = useLenis();
+
+  const handleFooterLinkClick = (e, href) => {
+    const aboutTarget = getAboutCompanyTargetSection(href);
+    if (aboutTarget) {
+      if (isAboutCompanyHash(window.location.hash)) {
+        e.preventDefault();
+        if (window.location.hash !== href) {
+          window.history.pushState(null, '', href);
+        }
+        scrollToSectionById(aboutTarget, lenis);
+      }
+      return;
+    }
+
+    if (isSectionHash(href)) {
+      const targetId = href.slice(1);
+      // On home view, scroll smoothly with header offset and handle repeat clicks cleanly.
+      if (!isDedicatedPageHash(window.location.hash) && document.getElementById(targetId)) {
+        e.preventDefault();
+        if (window.location.hash !== href) {
+          window.history.pushState(null, '', href);
+        }
+        scrollToSectionById(targetId, lenis);
+        return;
+      }
+      // Leaving a dedicated subpage for a home section: let App mount home and scroll to target.
+      return;
+    }
+
+    scrollToTopInstant();
   };
 
   return (
@@ -69,7 +103,7 @@ export default function Footer() {
           {/* Column 1: Brand Anchor & Direct Concierge (4 cols) */}
           <div className="lg:col-span-4 flex flex-col justify-between pr-0 lg:pr-6">
             <div>
-              <a href="#top" onClick={handleFooterLinkClick} className="inline-block mb-6 transition-transform hover:scale-[1.02]">
+              <a href="#top" onClick={(e) => handleFooterLinkClick(e, '#top')} className="inline-block mb-6 transition-transform hover:scale-[1.02]">
                 <img 
                   src={logoImg} 
                   alt="Northstar Homes Logo" 
@@ -187,7 +221,7 @@ export default function Footer() {
                 <a 
                   key={proj.name}
                   href={proj.href} 
-                  onClick={handleFooterLinkClick}
+                  onClick={(e) => handleFooterLinkClick(e, proj.href)}
                   className="group block p-2 -mx-2 rounded-lg transition-all duration-300 hover:bg-white/[0.05]"
                 >
                   <div className="flex items-center justify-between">
@@ -216,7 +250,7 @@ export default function Footer() {
                 <li key={item.name}>
                   <a 
                     href={item.href} 
-                    onClick={handleFooterLinkClick}
+                    onClick={(e) => handleFooterLinkClick(e, item.href)}
                     className="group flex items-center gap-2.5 text-[14px] font-body font-normal transition-colors py-0.5 text-[#9CB5CB] hover:text-white"
                   >
                     <span className="text-[12.5px] font-mono transition-colors text-white font-medium">
@@ -244,7 +278,7 @@ export default function Footer() {
                   <li key={item.name}>
                     <a 
                       href={item.href} 
-                      onClick={handleFooterLinkClick}
+                      onClick={(e) => handleFooterLinkClick(e, item.href)}
                       className="text-[13px] font-body font-normal block py-0.5 hover:translate-x-1 transition-all duration-300 text-[#9CB5CB] hover:text-white"
                     >
                       {item.name}

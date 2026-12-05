@@ -121,6 +121,23 @@ const experienceOptions = [
 const MAX_RESUME_BYTES = 4 * 1024 * 1024;
 const ALLOWED_RESUME_EXTENSIONS = ['.pdf', '.doc', '.docx'];
 
+const FORM_LABEL_CLASS = 'block text-[11.5px] tracking-[0.16em] uppercase font-body font-semibold text-ink mb-2';
+const FORM_FIELD_CLASS =
+  'w-full px-4 py-3 rounded-lg bg-[#EEF5FB]/65 border border-[#C2D8EB] text-ink placeholder:text-[#5B728A] text-[15px] font-normal focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/15 focus:bg-white transition-all';
+
+function FormSectionHeader({ number, title }) {
+  return (
+    <div className="flex items-center gap-3 mb-6 px-4 py-3 rounded-xl bg-[#EEF5FB] border-l-4 border-accent border-y border-r border-y-line border-r-line">
+      <span className="w-7 h-7 rounded-full bg-accent text-white flex items-center justify-center text-[12px] font-bold shadow-xs shrink-0">
+        {number}
+      </span>
+      <h3 className="text-[19px] sm:text-[20px] font-heading text-ink font-semibold tracking-tight">
+        {title}
+      </h3>
+    </div>
+  );
+}
+
 export default function Careers() {
   const [activeDeptFilter, setActiveDeptFilter] = useState('All');
   const [selectedFile, setSelectedFile] = useState(null);
@@ -242,23 +259,23 @@ export default function Careers() {
             <span className="text-[12px] sm:text-[13px] tracking-[0.24em] uppercase text-accent font-body font-semibold mb-3 block">
               People & Culture · Northstar Homes
             </span>
-            <h1 className="text-[40px] sm:text-[52px] lg:text-[60px] font-body font-normal leading-[1.08] text-ink tracking-tight mb-5">
+            <h1 className="text-[40px] sm:text-[52px] lg:text-[60px] font-body font-semibold leading-[1.08] text-ink tracking-tight mb-5">
               Careers
             </h1>
-            <p className="text-[19px] sm:text-[22px] font-body font-normal text-ink leading-snug max-w-2xl">
+            <p className="text-[19px] sm:text-[22px] font-body font-medium text-accent leading-snug max-w-2xl">
               At Northstar, we believe great spaces are built by exceptional people.
             </p>
           </div>
 
           {/* Concise Editorial Split */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-14 pt-8 border-t border-line">
-            <div className="text-[15px] sm:text-[16px] font-body font-light text-muted leading-[1.8] space-y-4">
+            <div className="text-[15px] sm:text-[16px] font-body font-normal text-[#334A61] leading-[1.8] space-y-4">
               <p>
                 Our teams bring together planning, architecture, engineering, construction, and customer experience with one shared commitment — creating homes and communities of enduring quality.
               </p>
             </div>
 
-            <div className="space-y-6 text-[15px] sm:text-[16px] font-body font-light text-muted leading-[1.8]">
+            <div className="space-y-6 text-[15px] sm:text-[16px] font-body font-normal text-[#334A61] leading-[1.8]">
               <p>
                 Whether you are an established professional or starting your career, Northstar offers an environment where craftsmanship, integrity, and purposeful work make a real difference.
               </p>
@@ -273,7 +290,7 @@ export default function Careers() {
                 </a>
                 <a
                   href="#openings"
-                  className="inline-flex items-center justify-center min-h-12 px-7 py-3 text-[12px] tracking-[0.16em] uppercase font-medium border border-line text-ink rounded-lg hover:border-accent hover:text-accent bg-soft/40 transition-all duration-300"
+                  className="inline-flex items-center justify-center min-h-12 px-7 py-3 text-[12px] tracking-[0.16em] uppercase font-semibold border border-[#B8D2E8] text-ink rounded-lg hover:border-accent hover:text-accent bg-[#EEF5FB]/80 transition-all duration-300"
                 >
                   Current Openings
                 </a>
@@ -296,10 +313,10 @@ export default function Careers() {
             <span className="text-[13px] sm:text-[14px] tracking-[0.24em] uppercase text-accent font-body font-semibold mb-2 block">
               Career Form for Interested Candidate
             </span>
-            <h2 className="text-[34px] sm:text-[44px] lg:text-[48px] font-heading font-normal text-ink leading-tight mb-4">
+            <h2 className="text-[34px] sm:text-[44px] lg:text-[48px] font-heading font-semibold text-ink leading-tight mb-4">
               Career Application Form
             </h2>
-            <p className="text-muted font-light text-[15px] sm:text-[16px] leading-relaxed">
+            <p className="text-[#334A61] font-normal text-[15px] sm:text-[16px] leading-relaxed">
               Please fill in your details below. Our Talent Acquisition team will carefully review your profile and connect with you.
             </p>
           </div>
@@ -352,22 +369,15 @@ export default function Careers() {
               </button>
             </motion.div>
           ) : (
-            <form onSubmit={handleSubmit} className="bg-white rounded-2xl border border-line p-8 sm:p-12 shadow-sm space-y-12">
+            <form onSubmit={handleSubmit} className="bg-white rounded-2xl border border-[#C2D8EB] p-8 sm:p-12 shadow-[0_12px_36px_rgba(7,41,74,0.06)] space-y-12">
 
               {/* ── Sub-group 1: Personal Details ── */}
               <div>
-                <div className="flex items-center gap-3 mb-6 pb-3 border-b border-line">
-                  <span className="w-7 h-7 rounded-full bg-accent/10 text-accent flex items-center justify-center text-[12px] font-bold">
-                    01
-                  </span>
-                  <h3 className="text-[20px] font-heading text-ink font-normal">
-                    Personal Details
-                  </h3>
-                </div>
+                <FormSectionHeader number="01" title="Personal Details" />
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-[11px] tracking-[0.18em] uppercase font-body font-semibold text-ink/80 mb-2">
+                    <label className={FORM_LABEL_CLASS}>
                       Full Name *
                     </label>
                     <input
@@ -376,12 +386,12 @@ export default function Careers() {
                       placeholder="e.g. Rahul Sharma"
                       value={formData.fullName}
                       onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                      className="w-full px-4 py-3 rounded-lg bg-[#F8FAFC] border border-line text-ink text-[15px] focus:outline-none focus:border-accent focus:bg-white transition-colors"
+                      className={FORM_FIELD_CLASS}
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] tracking-[0.18em] uppercase font-body font-semibold text-ink/80 mb-2">
+                    <label className={FORM_LABEL_CLASS}>
                       Mobile Number *
                     </label>
                     <input
@@ -390,12 +400,12 @@ export default function Careers() {
                       placeholder="+91 98765 43210"
                       value={formData.mobileNumber}
                       onChange={(e) => setFormData({ ...formData, mobileNumber: e.target.value })}
-                      className="w-full px-4 py-3 rounded-lg bg-[#F8FAFC] border border-line text-ink text-[15px] focus:outline-none focus:border-accent focus:bg-white transition-colors"
+                      className={FORM_FIELD_CLASS}
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] tracking-[0.18em] uppercase font-body font-semibold text-ink/80 mb-2">
+                    <label className={FORM_LABEL_CLASS}>
                       Email Address *
                     </label>
                     <input
@@ -404,12 +414,12 @@ export default function Careers() {
                       placeholder="rahul.sharma@example.com"
                       value={formData.emailAddress}
                       onChange={(e) => setFormData({ ...formData, emailAddress: e.target.value })}
-                      className="w-full px-4 py-3 rounded-lg bg-[#F8FAFC] border border-line text-ink text-[15px] focus:outline-none focus:border-accent focus:bg-white transition-colors"
+                      className={FORM_FIELD_CLASS}
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] tracking-[0.18em] uppercase font-body font-semibold text-ink/80 mb-2">
+                    <label className={FORM_LABEL_CLASS}>
                       Current Location *
                     </label>
                     <input
@@ -418,7 +428,7 @@ export default function Careers() {
                       placeholder="e.g. Hyderabad / Visakhapatnam / Bangalore"
                       value={formData.currentLocation}
                       onChange={(e) => setFormData({ ...formData, currentLocation: e.target.value })}
-                      className="w-full px-4 py-3 rounded-lg bg-[#F8FAFC] border border-line text-ink text-[15px] focus:outline-none focus:border-accent focus:bg-white transition-colors"
+                      className={FORM_FIELD_CLASS}
                     />
                   </div>
                 </div>
@@ -427,18 +437,11 @@ export default function Careers() {
 
               {/* ── Sub-group 2: Job Details ── */}
               <div>
-                <div className="flex items-center gap-3 mb-6 pb-3 border-b border-line">
-                  <span className="w-7 h-7 rounded-full bg-accent/10 text-accent flex items-center justify-center text-[12px] font-bold">
-                    02
-                  </span>
-                  <h3 className="text-[20px] font-heading text-ink font-normal">
-                    Job Details
-                  </h3>
-                </div>
+                <FormSectionHeader number="02" title="Job Details" />
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-[11px] tracking-[0.18em] uppercase font-body font-semibold text-ink/80 mb-2">
+                    <label className={FORM_LABEL_CLASS}>
                       Position Applied For *
                     </label>
                     <input
@@ -447,18 +450,18 @@ export default function Careers() {
                       placeholder="e.g. Senior Project Engineer"
                       value={formData.positionAppliedFor}
                       onChange={(e) => setFormData({ ...formData, positionAppliedFor: e.target.value })}
-                      className="w-full px-4 py-3 rounded-lg bg-[#F8FAFC] border border-line text-ink text-[15px] focus:outline-none focus:border-accent focus:bg-white transition-colors"
+                      className={FORM_FIELD_CLASS}
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] tracking-[0.18em] uppercase font-body font-semibold text-ink/80 mb-2">
+                    <label className={FORM_LABEL_CLASS}>
                       Department *
                     </label>
                     <select
                       value={formData.department}
                       onChange={(e) => setFormData({ ...formData, department: e.target.value })}
-                      className="w-full px-4 py-3 rounded-lg bg-[#F8FAFC] border border-line text-ink text-[15px] focus:outline-none focus:border-accent focus:bg-white transition-colors cursor-pointer"
+                      className={`${FORM_FIELD_CLASS} cursor-pointer`}
                     >
                       {departmentOptions.map((opt, i) => (
                         <option key={i} value={opt}>{opt}</option>
@@ -467,13 +470,13 @@ export default function Careers() {
                   </div>
 
                   <div>
-                    <label className="block text-[11px] tracking-[0.18em] uppercase font-body font-semibold text-ink/80 mb-2">
+                    <label className={FORM_LABEL_CLASS}>
                       Total Experience *
                     </label>
                     <select
                       value={formData.totalExperience}
                       onChange={(e) => setFormData({ ...formData, totalExperience: e.target.value })}
-                      className="w-full px-4 py-3 rounded-lg bg-[#F8FAFC] border border-line text-ink text-[15px] focus:outline-none focus:border-accent focus:bg-white transition-colors cursor-pointer"
+                      className={`${FORM_FIELD_CLASS} cursor-pointer`}
                     >
                       {experienceOptions.map((exp, i) => (
                         <option key={i} value={exp}>{exp}</option>
@@ -482,7 +485,7 @@ export default function Careers() {
                   </div>
 
                   <div>
-                    <label className="block text-[11px] tracking-[0.18em] uppercase font-body font-semibold text-ink/80 mb-2">
+                    <label className={FORM_LABEL_CLASS}>
                       Current / Previous Company
                     </label>
                     <input
@@ -490,12 +493,12 @@ export default function Careers() {
                       placeholder="e.g. ABC Real Estate / XYZ Infra"
                       value={formData.currentCompany}
                       onChange={(e) => setFormData({ ...formData, currentCompany: e.target.value })}
-                      className="w-full px-4 py-3 rounded-lg bg-[#F8FAFC] border border-line text-ink text-[15px] focus:outline-none focus:border-accent focus:bg-white transition-colors"
+                      className={FORM_FIELD_CLASS}
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] tracking-[0.18em] uppercase font-body font-semibold text-ink/80 mb-2">
+                    <label className={FORM_LABEL_CLASS}>
                       Current CTC (LPA)
                     </label>
                     <input
@@ -503,12 +506,12 @@ export default function Careers() {
                       placeholder="e.g. ₹ 8.5 LPA"
                       value={formData.currentCtc}
                       onChange={(e) => setFormData({ ...formData, currentCtc: e.target.value })}
-                      className="w-full px-4 py-3 rounded-lg bg-[#F8FAFC] border border-line text-ink text-[15px] focus:outline-none focus:border-accent focus:bg-white transition-colors"
+                      className={FORM_FIELD_CLASS}
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] tracking-[0.18em] uppercase font-body font-semibold text-ink/80 mb-2">
+                    <label className={FORM_LABEL_CLASS}>
                       Expected CTC (LPA)
                     </label>
                     <input
@@ -516,18 +519,18 @@ export default function Careers() {
                       placeholder="e.g. ₹ 11.0 LPA"
                       value={formData.expectedCtc}
                       onChange={(e) => setFormData({ ...formData, expectedCtc: e.target.value })}
-                      className="w-full px-4 py-3 rounded-lg bg-[#F8FAFC] border border-line text-ink text-[15px] focus:outline-none focus:border-accent focus:bg-white transition-colors"
+                      className={FORM_FIELD_CLASS}
                     />
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label className="block text-[11px] tracking-[0.18em] uppercase font-body font-semibold text-ink/80 mb-2">
+                    <label className={FORM_LABEL_CLASS}>
                       Notice Period
                     </label>
                     <select
                       value={formData.noticePeriod}
                       onChange={(e) => setFormData({ ...formData, noticePeriod: e.target.value })}
-                      className="w-full px-4 py-3 rounded-lg bg-[#F8FAFC] border border-line text-ink text-[15px] focus:outline-none focus:border-accent focus:bg-white transition-colors cursor-pointer"
+                      className={`${FORM_FIELD_CLASS} cursor-pointer`}
                     >
                       <option value="Immediate">Immediate Joiner</option>
                       <option value="15 Days">15 Days</option>
@@ -542,16 +545,9 @@ export default function Careers() {
 
               {/* ── Sub-group 3: Resume Upload ── */}
               <div>
-                <div className="flex items-center gap-3 mb-6 pb-3 border-b border-line">
-                  <span className="w-7 h-7 rounded-full bg-accent/10 text-accent flex items-center justify-center text-[12px] font-bold">
-                    03
-                  </span>
-                  <h3 className="text-[20px] font-heading text-ink font-normal">
-                    Resume Upload
-                  </h3>
-                </div>
+                <FormSectionHeader number="03" title="Resume Upload" />
 
-                <div className="border-2 border-dashed border-line hover:border-accent/60 rounded-xl p-8 text-center transition-colors bg-[#F8FAFC]">
+                <div className="border-2 border-dashed border-[#B2CEE7] hover:border-accent rounded-xl p-8 text-center transition-colors bg-[#EEF5FB]/60">
                   <input
                     ref={fileInputRef}
                     type="file"
@@ -561,7 +557,7 @@ export default function Careers() {
                     className="hidden"
                   />
                   <label htmlFor="resume-file" className="cursor-pointer flex flex-col items-center">
-                    <div className="w-14 h-14 rounded-full bg-accent/10 text-accent flex items-center justify-center mb-4">
+                    <div className="w-14 h-14 rounded-full bg-accent/15 text-accent flex items-center justify-center mb-4">
                       <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                       </svg>
@@ -569,7 +565,7 @@ export default function Careers() {
 
                     {selectedFile ? (
                       <div>
-                        <span className="text-[15px] font-medium text-ink block mb-1">
+                        <span className="text-[15px] font-semibold text-ink block mb-1">
                           {selectedFile.name}
                         </span>
                         <span className="text-[12px] text-accent font-semibold">
@@ -578,13 +574,13 @@ export default function Careers() {
                       </div>
                     ) : (
                       <div>
-                        <span className="text-[15px] font-medium text-ink block mb-1">
+                        <span className="text-[15px] font-semibold text-ink block mb-1">
                           Upload Resume / CV *
                         </span>
-                        <span className="text-[13px] text-muted block mb-2 font-light">
+                        <span className="text-[13px] text-[#334A61] block mb-2 font-normal">
                           Drag and drop here, or browse files
                         </span>
-                        <span className="inline-block px-3 py-1 bg-white border border-line rounded-md text-[11px] tracking-wider uppercase text-muted">
+                        <span className="inline-block px-3 py-1 bg-white border border-[#C2D8EB] rounded-md text-[11px] font-medium tracking-wider uppercase text-ink/80">
                           Accepted formats: PDF, DOC, DOCX · Max 4 MB
                         </span>
                       </div>
@@ -596,17 +592,10 @@ export default function Careers() {
 
               {/* ── Sub-group 4: Message ── */}
               <div>
-                <div className="flex items-center gap-3 mb-6 pb-3 border-b border-line">
-                  <span className="w-7 h-7 rounded-full bg-accent/10 text-accent flex items-center justify-center text-[12px] font-bold">
-                    04
-                  </span>
-                  <h3 className="text-[20px] font-heading text-ink font-normal">
-                    Why Northstar?
-                  </h3>
-                </div>
+                <FormSectionHeader number="04" title="Why Northstar?" />
 
                 <div>
-                  <label className="block text-[11px] tracking-[0.18em] uppercase font-body font-semibold text-ink/80 mb-2">
+                  <label className={FORM_LABEL_CLASS}>
                     Tell us briefly why you would like to join Northstar
                   </label>
                   <textarea
@@ -614,7 +603,7 @@ export default function Careers() {
                     placeholder="Share a brief note on what inspires you about our communities and how your expertise can contribute to our vision..."
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    className="w-full px-4 py-3 rounded-lg bg-[#F8FAFC] border border-line text-ink text-[15px] focus:outline-none focus:border-accent focus:bg-white transition-colors resize-y"
+                    className={`${FORM_FIELD_CLASS} resize-y`}
                   />
                 </div>
               </div>
@@ -628,9 +617,9 @@ export default function Careers() {
                     required
                     checked={formData.consent}
                     onChange={(e) => setFormData({ ...formData, consent: e.target.checked })}
-                    className="mt-1 w-4 h-4 rounded text-accent focus:ring-accent border-line"
+                    className="mt-1 w-4 h-4 rounded text-accent focus:ring-accent border-[#9ABCE0]"
                   />
-                  <span className="text-[13px] sm:text-[14px] text-ink/80 font-body font-light leading-relaxed">
+                  <span className="text-[13px] sm:text-[14px] text-ink font-body font-normal leading-relaxed">
                     I agree to share my details with Northstar Homes for recruitment purposes.
                   </span>
                 </label>
@@ -674,23 +663,23 @@ export default function Careers() {
               <span className="text-[13px] sm:text-[14px] tracking-[0.24em] uppercase text-accent font-body font-semibold mb-2 block">
                 Opportunities to Grow
               </span>
-              <h2 className="text-[34px] sm:text-[44px] lg:text-[48px] font-heading font-normal text-ink leading-tight">
+              <h2 className="text-[34px] sm:text-[44px] lg:text-[48px] font-heading font-semibold text-ink leading-tight">
                 Our Openings
               </h2>
             </div>
-            <p className="text-muted font-light text-[15px] sm:text-[16px] max-w-[460px] leading-relaxed">
+            <p className="text-ink/80 font-normal text-[15px] sm:text-[16px] max-w-[460px] leading-relaxed">
               Explore current openings and take the next step in your career with Northstar.
             </p>
           </div>
 
           {/* Department Filter Pills */}
-          <div className="flex flex-wrap gap-2 sm:gap-2.5 mb-10 pb-4 border-b border-line/80">
+          <div className="flex flex-wrap gap-2 sm:gap-2.5 mb-10 pb-4 border-b border-[#C6DAEC]">
             <button
               onClick={() => setActiveDeptFilter('All')}
               className={`px-4 sm:px-5 py-2 rounded-full text-[11px] sm:text-[12px] tracking-[0.14em] uppercase font-body transition-all duration-300 cursor-pointer ${
                 activeDeptFilter === 'All'
-                  ? 'bg-ink text-white font-medium shadow-md'
-                  : 'bg-white text-muted hover:text-ink hover:bg-line/40 font-light border border-line'
+                  ? 'bg-ink text-white font-semibold shadow-md'
+                  : 'bg-white text-ink/80 hover:text-accent hover:border-accent font-medium border border-[#C6DAEC]'
               }`}
             >
               All Openings ({openingsData.length})
@@ -704,8 +693,8 @@ export default function Careers() {
                   onClick={() => setActiveDeptFilter(dept)}
                   className={`px-4 sm:px-5 py-2 rounded-full text-[11px] sm:text-[12px] tracking-[0.14em] uppercase font-body transition-all duration-300 cursor-pointer ${
                     activeDeptFilter === dept
-                      ? 'bg-ink text-white font-medium shadow-md'
-                      : 'bg-white text-muted hover:text-ink hover:bg-line/40 font-light border border-line'
+                      ? 'bg-ink text-white font-semibold shadow-md'
+                      : 'bg-white text-ink/80 hover:text-accent hover:border-accent font-medium border border-[#C6DAEC]'
                   }`}
                 >
                   {dept} ({count})
@@ -723,35 +712,35 @@ export default function Careers() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.1 }}
                 transition={{ duration: 0.4 }}
-                className="bg-white rounded-2xl border border-line p-7 sm:p-8 flex flex-col justify-between hover:shadow-lg hover:border-accent/50 transition-all duration-300 group"
+                className="bg-white rounded-2xl border border-[#C2D8EB] border-t-3 border-t-accent p-7 sm:p-8 flex flex-col justify-between shadow-sm hover:shadow-xl hover:border-accent/60 transition-all duration-300 group"
               >
                 <div>
                   {/* Category & Badge */}
                   <div className="flex items-center justify-between gap-3 mb-4">
-                    <span className="text-[11px] tracking-[0.18em] uppercase font-semibold text-accent bg-accent/8 px-3 py-1 rounded-full">
+                    <span className="text-[11px] tracking-[0.18em] uppercase font-semibold text-[#08548C] bg-[#E3F0FB] border border-[#C2DCF2] px-3 py-1 rounded-full">
                       {job.dept}
                     </span>
-                    <span className="text-[12px] font-body text-muted/80">
+                    <span className="text-[12px] font-body font-semibold text-ink bg-[#EEF5FB] border border-line px-2.5 py-0.5 rounded-md">
                       {job.type}
                     </span>
                   </div>
 
                   {/* Job Title */}
-                  <h3 className="text-[22px] sm:text-[24px] font-heading font-normal text-ink group-hover:text-accent transition-colors leading-snug mb-3">
+                  <h3 className="text-[22px] sm:text-[24px] font-heading font-semibold text-ink group-hover:text-accent transition-colors leading-snug mb-3">
                     {job.title}
                   </h3>
 
-                  {/* Job Meta Badges */}
-                  <div className="flex flex-wrap items-center gap-y-2 gap-x-4 text-[13px] text-muted font-body mb-5">
+                  {/* Job Meta Badges (Subheading) */}
+                  <div className="flex flex-wrap items-center gap-y-2 gap-x-4 text-[13px] text-ink/85 font-body font-medium bg-[#EEF5FB]/80 border border-line rounded-lg px-3.5 py-2 mb-5">
                     <span className="flex items-center gap-1.5">
-                      <svg className="w-4 h-4 text-accent/80 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-4 h-4 text-accent flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                       </svg>
                       {job.location}
                     </span>
-                    <span className="flex items-center gap-1.5">
-                      <svg className="w-4 h-4 text-accent/80 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <span className="flex items-center gap-1.5 text-accent font-semibold">
+                      <svg className="w-4 h-4 text-accent flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
                       {job.experience}
@@ -759,19 +748,19 @@ export default function Careers() {
                   </div>
 
                   {/* Summary */}
-                  <p className="text-[14px] sm:text-[15px] font-body text-muted leading-relaxed mb-6 font-light">
+                  <p className="text-[14px] sm:text-[15px] font-body text-[#334A61] leading-relaxed mb-6 font-normal">
                     {job.description}
                   </p>
                 </div>
 
                 {/* Apply Button */}
-                <div className="pt-4 border-t border-line/60 flex items-center justify-between">
-                  <span className="text-[12px] uppercase tracking-wider text-muted font-light">
+                <div className="pt-4 border-t border-line flex items-center justify-between gap-3">
+                  <span className="text-[12px] uppercase tracking-wider text-ink/75 font-medium">
                     Role ID: {job.id.toUpperCase()}
                   </span>
                   <button
                     onClick={() => handleApplyClick(job.title, job.dept)}
-                    className="inline-flex items-center gap-2 text-[12px] tracking-[0.16em] uppercase font-semibold text-accent group-hover:text-ink transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#EEF5FB] text-[12px] tracking-[0.14em] uppercase font-semibold text-accent group-hover:bg-accent group-hover:text-white transition-all duration-300 cursor-pointer"
                   >
                     Apply for this Role &rarr;
                   </button>
@@ -781,18 +770,18 @@ export default function Careers() {
           </div>
 
           {/* Unlisted Position Callout */}
-          <div className="mt-12 p-8 rounded-2xl bg-white border border-line flex flex-wrap items-center justify-between gap-6 shadow-sm">
+          <div className="mt-12 p-8 rounded-2xl bg-white border border-[#C2D8EB] flex flex-wrap items-center justify-between gap-6 shadow-sm">
             <div>
-              <h4 className="text-[20px] font-heading font-normal text-ink mb-1">
+              <h4 className="text-[20px] font-heading font-semibold text-ink mb-1">
                 Don't see an exact match for your profile?
               </h4>
-              <p className="text-muted text-[14px] font-light">
+              <p className="text-[#334A61] text-[14px] font-normal">
                 We are always excited to connect with exceptional professionals. Send a direct application using our career form above.
               </p>
             </div>
             <button
               onClick={() => handleApplyClick('General Application — Unlisted Role', 'Other')}
-              className="px-6 py-3 rounded-lg bg-ink text-white text-[12px] tracking-[0.16em] uppercase font-semibold hover:bg-accent transition-colors"
+              className="px-6 py-3 rounded-lg bg-ink text-white text-[12px] tracking-[0.16em] uppercase font-semibold hover:bg-accent transition-colors cursor-pointer"
             >
               Submit General Application
             </button>

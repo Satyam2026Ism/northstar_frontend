@@ -61,8 +61,11 @@ const contactConfigs = {
         id: 'enquiryType',
         label: 'Vendor / Contractor',
         type: 'select',
-        placeholder: 'Select Vendor or Contractor',
-        options: ['Vendor', 'Contractor'],
+        placeholder: 'Select Material (Purchase) or Contractor',
+        options: [
+          { label: 'Material (Purchase)', value: 'Vendor' },
+          { label: 'Contractor', value: 'Contractor' }
+        ],
         required: true
       },
       { id: 'name', label: 'Name', type: 'text', placeholder: 'Enter your name', required: true },
@@ -240,9 +243,14 @@ export default function ContactUs({ type = 'general' }) {
                             className="w-full px-4 py-3 bg-[#EEF5FB]/40 border border-line rounded-lg text-ink font-body text-[15px] focus:outline-none focus:border-accent focus:bg-white transition-all cursor-pointer"
                           >
                             <option value="" disabled>{field.placeholder}</option>
-                            {field.options?.map(opt => (
-                              <option key={opt} value={opt}>{opt}</option>
-                            ))}
+                            {field.options?.map(opt => {
+                              const option = typeof opt === 'string' ? { label: opt, value: opt } : opt;
+                              return (
+                                <option key={option.value} value={option.value}>
+                                  {option.label}
+                                </option>
+                              );
+                            })}
                           </select>
                         ) : (
                           <input
@@ -306,18 +314,25 @@ export default function ContactUs({ type = 'general' }) {
           </div>
 
           {/* Quick Concierge Info Strip */}
-          <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
-            <div className="p-4 rounded-xl bg-white border border-line">
-              <span className="text-[10px] tracking-[0.2em] uppercase font-semibold text-muted block mb-1">Corporate Office</span>
-              <p className="text-[13px] font-medium text-ink">Road No. 36, Jubilee Hills, Hyderabad</p>
+          <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="p-5 rounded-xl bg-white border border-line text-center flex flex-col justify-center">
+              <span className="text-[10px] tracking-[0.2em] uppercase font-semibold text-muted block mb-1.5">Direct Line</span>
+              <a href="tel:+918657553355" className="text-[14px] font-medium text-accent hover:underline">+91 86575 53355</a>
             </div>
-            <div className="p-4 rounded-xl bg-white border border-line">
-              <span className="text-[10px] tracking-[0.2em] uppercase font-semibold text-muted block mb-1">Direct Line</span>
-              <a href="tel:+918657553355" className="text-[13px] font-medium text-accent hover:underline">+91 86575 53355</a>
+            <div className="p-5 rounded-xl bg-white border border-line text-center flex flex-col justify-center">
+              <span className="text-[10px] tracking-[0.2em] uppercase font-semibold text-muted block mb-1.5">Email Concierge</span>
+              <a href="mailto:support@northstarhomes.in" className="text-[14px] font-medium text-accent hover:underline">support@northstarhomes.in</a>
             </div>
-            <div className="p-4 rounded-xl bg-white border border-line">
-              <span className="text-[10px] tracking-[0.2em] uppercase font-semibold text-muted block mb-1">Email Concierge</span>
-              <a href="mailto:support@northstarhomes.in" className="text-[13px] font-medium text-accent hover:underline">support@northstarhomes.in</a>
+            <div className="sm:col-span-2 p-6 rounded-xl bg-white border border-line text-center">
+              <span className="text-[10px] tracking-[0.2em] uppercase font-semibold text-muted block mb-2">Corporate Office</span>
+              <p className="text-[14px] font-semibold text-ink mb-1">
+                NORTHSTAR Homes and Spaces Pvt Ltd.
+              </p>
+              <p className="text-[13px] font-normal text-ink/85 leading-[1.65]">
+                2-105/88&amp;86/RNV/6F-UN-6A/1, 6th Floor AVK SRI Harsha Icon,
+                <br className="hidden sm:inline" />{' '}
+                Nanakramguda, Serilingampally, Rangareddy, Hyderabad-500032
+              </p>
             </div>
           </div>
 

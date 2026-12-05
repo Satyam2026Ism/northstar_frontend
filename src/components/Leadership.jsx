@@ -44,7 +44,7 @@ const guidingMembers = [
     image: mdImg,
     bio: [
       "Mr. Uttam Reddy brings over two decades of experience in real estate development, construction and business leadership. An engineering graduate from CBIT, Hyderabad, with a Master's degree in Biomedical Engineering from the University of Texas at Arlington, he previously held leadership positions at Ashoka Developers and Cybercity.",
-      "He is also the Founder and Director of Northstar Elements and PropChk, and Co-founder of Architude. Having served as Convenor of CII Telangana's Infrastructure & Real Estate Development Panel and currently as a State Council Member, he continues to champion quality, innovation and sustainable growth, shaping businesses that create lasting industry value."
+      "He is also the Founder and Director of Northstar Elements and Propcheck.in, and Co-founder of Architude. Having served as Convenor of CII Telangana's Infrastructure & Real Estate Development Panel and currently as a State Council Member, he continues to champion quality, innovation and sustainable growth, shaping businesses that create lasting industry value."
     ]
   },
 ];

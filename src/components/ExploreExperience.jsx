@@ -674,6 +674,14 @@ export default function ExploreExperience({ project, activeTab: controlledTab, o
                 </p>
                 <a
                   href="#enquire"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    const el = document.getElementById('enquire');
+                    if (el) {
+                      const top = el.getBoundingClientRect().top + window.scrollY - 120;
+                      window.scrollTo({ top, behavior: 'smooth' });
+                    }
+                  }}
                   className="px-7 py-3 rounded-full bg-[#0B6FB5] hover:bg-[#084E82] text-white text-[12px] tracking-[0.16em] uppercase font-semibold shadow-md transition-all"
                 >
                   Request Brochure via Email

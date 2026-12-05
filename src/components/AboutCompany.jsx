@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import heroVideo from '../assets/hero video eden without eden logo.mp4';
 import { companyTestimonials } from '../data/testimonialsData';
 import TestimonialCard from './TestimonialCard';
+import { scrollToSectionById, scrollToTopInstant } from '../utils/hashNavigation';
 
 // Rich architecture & community imagery for visual sections
 import imgAllura from '../assets/projects/allura.webp';
@@ -80,15 +81,26 @@ const faqsData = [
   }
 ];
 
-export default function AboutCompany() {
+export default function AboutCompany({ targetSection = null }) {
   const [activeFaq, setActiveFaq] = useState(null);
   const [selectedVideo, setSelectedVideo] = useState(null);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-    document.documentElement.scrollTop = 0;
-    document.body.scrollTop = 0;
-  }, []);
+    if (targetSection === 'faqs' || targetSection === 'testimonials') {
+      let raf2 = 0;
+      const raf1 = window.requestAnimationFrame(() => {
+        raf2 = window.requestAnimationFrame(() => {
+          scrollToSectionById(targetSection);
+        });
+      });
+      return () => {
+        window.cancelAnimationFrame(raf1);
+        window.cancelAnimationFrame(raf2);
+      };
+    }
+    scrollToTopInstant();
+    return undefined;
+  }, [targetSection]);
 
   return (
     <main className="min-h-screen bg-[#FFFFFF] text-[#07294A]">

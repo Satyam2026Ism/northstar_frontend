@@ -53,6 +53,7 @@ export function buildZohoLeadFormData({
   message = '',
   projectId = '',
   projectName = '',
+  requireEmail = true,
 }) {
   const cleanName = String(lastName ?? '').trim();
   const cleanMobile = String(mobile ?? '').trim();
@@ -64,7 +65,7 @@ export function buildZohoLeadFormData({
   if (!cleanMobile) {
     throw new Error('Mobile number is required.');
   }
-  if (!cleanEmail || !EMAIL_REGEX.test(cleanEmail)) {
+  if ((requireEmail && !cleanEmail) || (cleanEmail && !EMAIL_REGEX.test(cleanEmail))) {
     throw new Error('Please provide a valid email address.');
   }
 

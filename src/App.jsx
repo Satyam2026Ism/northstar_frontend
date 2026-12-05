@@ -1,6 +1,13 @@
 import React, { useState, useEffect } from 'react'
-import { ReactLenis } from 'lenis/react'
+import { ReactLenis, useLenis } from 'lenis/react'
 import Header from './components/Header'
+import {
+  getAboutCompanyTargetSection,
+  isAboutCompanyHash,
+  isSectionHash,
+  scrollToSectionById,
+  scrollToTopInstant,
+} from './utils/hashNavigation'
 import Hero from './components/Hero'
 import CredentialBand from './components/CredentialBand'
 import About from './components/About'
@@ -32,18 +39,19 @@ export default function App() {
   useEffect(() => {
     const handleHashChange = () => {
       setCurrentHash(window.location.hash);
-      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-      document.documentElement.scrollTop = 0;
-      document.body.scrollTop = 0;
     };
     window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    window.addEventListener('popstate', handleHashChange);
+    return () => {
+      window.removeEventListener('hashchange', handleHashChange);
+      window.removeEventListener('popstate', handleHashChange);
+    };
   }, []);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-    document.documentElement.scrollTop = 0;
-    document.body.scrollTop = 0;
+    if (!isSectionHash(currentHash) && !getAboutCompanyTargetSection(currentHash)) {
+      scrollToTopInstant();
+    }
   }, [currentHash]);
 
   if (currentHash.startsWith('#project/') || currentHash.startsWith('#sanctuary')) {
@@ -58,11 +66,11 @@ export default function App() {
     );
   }
 
-  if (currentHash === '#about-company' || currentHash === '#company' || currentHash === '#about-us') {
+  if (isAboutCompanyHash(currentHash)) {
     return (
       <div className="bg-bg text-ink font-body text-base leading-relaxed flex flex-col min-h-screen">
         <Header />
-        <AboutCompany />
+        <AboutCompany targetSection={getAboutCompanyTargetSection(currentHash)} />
         <Footer />
 
       </div>
@@ -288,6 +296,7 @@ export default function App() {
 
   return (
     <ReactLenis root options={lenisOptions}>
+      <HomeHashScrollHandler currentHash={currentHash} />
       <div className="bg-bg text-ink font-body text-base leading-relaxed overflow-x-hidden">
         <Header />
         <Hero />
@@ -304,4 +313,27 @@ export default function App() {
       </div>
     </ReactLenis>
   )
+}
+
+function HomeHashScrollHandler({ currentHash }) {
+  const lenis = useLenis();
+
+  useEffect(() => {
+    if (!isSectionHash(currentHash) || !lenis) return undefined;
+
+    const sectionId = currentHash.slice(1);
+    let raf2 = 0;
+    const raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        scrollToSectionById(sectionId, lenis);
+      });
+    });
+
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
+    };
+  }, [currentHash, lenis]);
+
+  return null;
 }

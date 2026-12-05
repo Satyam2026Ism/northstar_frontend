@@ -5,6 +5,22 @@ import AmenitiesOptionD from './AmenitiesOptionD';
 import ExploreExperience from './ExploreExperience';
 import { submitZohoLead } from '../config/zohoLead';
 
+const PROJECT_FORM_HEADING_RULES = [
+  { pattern: /plot/i, heading: 'Find Your Plot' },
+  { pattern: /villa/i, heading: 'Find Your Villa' },
+  { pattern: /commercial/i, heading: 'Find Your Commercial Space' },
+  { pattern: /apartment|residence/i, heading: 'Find Your Apartment' },
+];
+
+/** Returns the enquiry card heading matched to the project's property category. */
+function getProjectFormHeading(project) {
+  if (project?.enquiry?.formTitle) return project.enquiry.formTitle;
+  const projectTypeSpec = project?.specs?.find((s) => s.label === 'Project Type')?.value || '';
+  const descriptor = `${project?.type || ''} ${projectTypeSpec}`;
+  const match = PROJECT_FORM_HEADING_RULES.find((rule) => rule.pattern.test(descriptor));
+  return match ? match.heading : 'Enquire Now';
+}
+
 export default function ProjectDetail({ projectId = 'sanctuary' }) {
   const project = projectsData[projectId] || projectsData['sanctuary'];
   
@@ -114,6 +130,7 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
         message: formData.message,
         projectId: project.id,
         projectName: project.name,
+        requireEmail: false,
       });
 
       setFormSubmitted(true);
@@ -215,6 +232,10 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
             {/* Left: Project Wordmark / Crest */}
             <a 
               href="#spotlight" 
+              onClick={(e) => {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
               className="text-[12px] sm:text-[13px] tracking-[0.24em] uppercase font-nav font-bold text-ink hover:text-accent transition-colors shrink-0"
             >
               {project.shortName || project.name}
@@ -1057,7 +1078,7 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
             <div className="lg:col-span-7">
               <div className="bg-white text-ink p-6 sm:p-7 rounded-2xl shadow-xl border border-line">
                 <h3 className="text-[22px] font-body font-normal text-ink mb-1">
-                  Find Your Plot or Villa
+                  {getProjectFormHeading(project)}
                 </h3>
                 <p className="text-[13px] text-muted font-body font-light mb-5">
                   Share your requirements and our team will get in touch with availability and pricing.
@@ -1124,12 +1145,11 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
                     {/* Email */}
                     <div>
                       <label htmlFor="project-enquiry-email" className="block text-[11px] font-semibold tracking-wider uppercase text-muted mb-1.5">
-                        Email *
+                        Email (Optional)
                       </label>
                       <input
                         id="project-enquiry-email"
                         type="email"
-                        required
                         autoComplete="email"
                         placeholder="your@email.com"
                         value={formData.email}

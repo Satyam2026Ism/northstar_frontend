@@ -1,5 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import EditorialImageCard from './EditorialImageCard';
+import imgNriAdvisory from '../assets/guides/nri-global-advisory.webp';
+import imgHomeLoanKeys from '../assets/guides/home-loan-sanction-keys.webp';
+import imgAllura from '../assets/projects/allura.webp';
+import imgGoldenValley from '../assets/projects/golden-valley2.webp';
+import imgAerialPool from '../assets/project_images/sp-palacio/Copy_of_Aerial_Pool_Final.webp';
 
 export default function NriGuide() {
   const [openFaq, setOpenFaq] = useState(null);
@@ -206,16 +212,28 @@ export default function NriGuide() {
             <span className="text-accent font-medium">NRI Guide</span>
           </div>
 
-          <div className="max-w-[820px]">
-            <span className="text-[12px] tracking-[0.24em] uppercase font-body font-semibold text-accent block mb-2">
-              NRI Advisory & Investment Guide
-            </span>
-            <h1 className="text-[32px] sm:text-[44px] lg:text-[50px] font-body font-normal text-ink leading-[1.12] mb-4">
-              Buying Property in India, Made Seamless for Global Indians
-            </h1>
-            <p className="text-[16px] sm:text-[17px] font-body font-light text-muted leading-relaxed">
-              For NRIs and OCIs, investing in India combines generational belonging with long-term capital growth. Discover clear guidance on FEMA regulations, documentation, Power of Attorney, and fund repatriation.
-            </p>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            <div className="lg:col-span-7">
+              <span className="text-[12px] tracking-[0.24em] uppercase font-body font-semibold text-accent block mb-2">
+                NRI Advisory & Investment Guide
+              </span>
+              <h1 className="text-[32px] sm:text-[44px] lg:text-[50px] font-body font-normal text-ink leading-[1.12] mb-4">
+                Buying Property in India, Made Seamless for Global Indians
+              </h1>
+              <p className="text-[16px] sm:text-[17px] font-body font-light text-muted leading-relaxed">
+                For NRIs and OCIs, investing in India combines generational belonging with long-term capital growth. Discover clear guidance on FEMA regulations, documentation, Power of Attorney, and fund repatriation.
+              </p>
+            </div>
+
+            <div className="lg:col-span-5">
+              <EditorialImageCard
+                src={imgNriAdvisory}
+                alt="NRI couple reviewing Indian luxury properties on a virtual consultation"
+                accentText="Global NRI Desk"
+                items={['Dedicated NRI relationship advisors', 'Remote documentation & POA support', 'FEMA-compliant banking workflow']}
+                eager
+              />
+            </div>
           </div>
         </div>
       </section>
@@ -386,30 +404,43 @@ export default function NriGuide() {
       <section className="py-14 lg:py-20 bg-bg border-b border-line">
         <div className="max-w-[1240px] mx-auto px-6 sm:px-10">
 
-          <div className="max-w-[840px] mb-8">
-            <h2 className="text-[28px] sm:text-[36px] font-heading font-normal text-ink mb-3 leading-tight">
-              Power of Attorney for NRIs
-            </h2>
-            <p className="text-[15px] sm:text-[16px] text-muted leading-relaxed mb-4">
-              If you are unable to travel to India for documentation or registration, you can appoint a trusted family member or representative through a Power of Attorney.
-            </p>
-            <h3 className="text-[16px] font-semibold text-ink">
-              A Power of Attorney can help with:
-            </h3>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-7">
+              <div className="mb-8">
+                <h2 className="text-[28px] sm:text-[36px] font-heading font-normal text-ink mb-3 leading-tight">
+                  Power of Attorney for NRIs
+                </h2>
+                <p className="text-[15px] sm:text-[16px] text-muted leading-relaxed mb-4">
+                  If you are unable to travel to India for documentation or registration, you can appoint a trusted family member or representative through a Power of Attorney.
+                </p>
+                <h3 className="text-[16px] font-semibold text-ink">
+                  A Power of Attorney can help with:
+                </h3>
+              </div>
+
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6 list-none p-0 m-0">
+                {poaHelpsWith.map((item, idx) => (
+                  <li key={idx} className="flex items-center gap-3 p-3.5 bg-soft rounded-xl border border-line">
+                    <span className="w-2 h-2 rounded-full bg-accent flex-shrink-0" />
+                    <span className="text-[14px] font-medium text-ink">{item}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <p className="text-[14px] sm:text-[15px] text-muted leading-relaxed p-4 rounded-xl bg-[#F9FBFC] border border-line">
+                The Power of Attorney should be properly drafted and legally validated. It is always better to take legal advice before issuing one.
+              </p>
+            </div>
+
+            <div className="lg:col-span-5">
+              <EditorialImageCard
+                src={imgHomeLoanKeys}
+                alt="Official property documentation folder, house keys, and architectural layout"
+                accentText="Remote Registration Support"
+                items={['Drafting & embassy attestation guidance', 'Trusted representative coordination', 'Smooth agreement & key handover']}
+              />
+            </div>
           </div>
-
-          <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-8 list-none p-0 m-0 max-w-[900px]">
-            {poaHelpsWith.map((item, idx) => (
-              <li key={idx} className="flex items-center gap-3 p-3.5 bg-soft rounded-xl border border-line">
-                <span className="w-2 h-2 rounded-full bg-accent flex-shrink-0" />
-                <span className="text-[14px] font-medium text-ink">{item}</span>
-              </li>
-            ))}
-          </ul>
-
-          <p className="text-[14px] sm:text-[15px] text-muted leading-relaxed p-4 rounded-xl bg-[#F9FBFC] border border-line max-w-[840px]">
-            The Power of Attorney should be properly drafted and legally validated. It is always better to take legal advice before issuing one.
-          </p>
 
         </div>
       </section>
@@ -539,13 +570,26 @@ export default function NriGuide() {
       <section className="py-14 lg:py-20 bg-[#F9FBFC] border-b border-line">
         <div className="max-w-[1240px] mx-auto px-6 sm:px-10">
 
-          <div className="max-w-[840px] mb-10">
-            <h2 className="text-[28px] sm:text-[36px] font-heading font-normal text-ink mb-3 leading-tight">
-              Why NRIs Should Invest in Hyderabad
-            </h2>
-            <p className="text-[15px] sm:text-[16px] text-muted leading-relaxed">
-              Hyderabad has become one of India’s most preferred cities for real estate investment. For NRIs, it offers a strong combination of growth, infrastructure, employment, lifestyle, and long-term value.
-            </p>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center mb-10">
+            <div className="lg:col-span-7">
+              <span className="text-[11.5px] tracking-[0.22em] uppercase font-body font-semibold text-accent block mb-2">
+                Hyderabad Growth Corridor
+              </span>
+              <h2 className="text-[28px] sm:text-[36px] font-heading font-normal text-ink mb-3 leading-tight">
+                Why NRIs Should Invest in Hyderabad
+              </h2>
+              <p className="text-[15px] sm:text-[16px] text-muted leading-relaxed">
+                Hyderabad has become one of India’s most preferred cities for real estate investment. For NRIs, it offers a strong combination of growth, infrastructure, employment, lifestyle, and long-term value.
+              </p>
+            </div>
+            <div className="lg:col-span-5">
+              <EditorialImageCard
+                src={imgAllura}
+                alt="Northstar Allura luxury gated villas in Kokapet, Hyderabad"
+                accentText="Hyderabad Portfolio"
+                items={['Kokapet · Abids · Tukkuguda', 'Villas, High-Rise Apartments & Plotted Enclaves']}
+              />
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -597,13 +641,26 @@ export default function NriGuide() {
       <section className="py-14 lg:py-20 bg-bg border-b border-line">
         <div className="max-w-[1240px] mx-auto px-6 sm:px-10">
 
-          <div className="max-w-[840px] mb-10">
-            <h2 className="text-[28px] sm:text-[36px] font-heading font-normal text-ink mb-3 leading-tight">
-              Why NRIs Should Invest in Vizag
-            </h2>
-            <p className="text-[15px] sm:text-[16px] text-muted leading-relaxed">
-              Vizag is one of the most promising real estate destinations in Andhra Pradesh. It offers a different kind of value compared to a metro city — a mix of coastal lifestyle, growing infrastructure, business potential, and peaceful living.
-            </p>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center mb-10">
+            <div className="lg:col-span-5 order-2 lg:order-1">
+              <EditorialImageCard
+                src={imgGoldenValley}
+                alt="Northstar Golden Valley residences in Visakhapatnam"
+                accentText="Visakhapatnam Portfolio"
+                items={['Madhurawada Coastal Growth Corridor', 'Strong long-term rental & appreciation potential']}
+              />
+            </div>
+            <div className="lg:col-span-7 order-1 lg:order-2">
+              <span className="text-[11.5px] tracking-[0.22em] uppercase font-body font-semibold text-accent block mb-2">
+                Coastal Growth Destination
+              </span>
+              <h2 className="text-[28px] sm:text-[36px] font-heading font-normal text-ink mb-3 leading-tight">
+                Why NRIs Should Invest in Vizag
+              </h2>
+              <p className="text-[15px] sm:text-[16px] text-muted leading-relaxed">
+                Vizag is one of the most promising real estate destinations in Andhra Pradesh. It offers a different kind of value compared to a metro city — a mix of coastal lifestyle, growing infrastructure, business potential, and peaceful living.
+              </p>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -655,30 +712,43 @@ export default function NriGuide() {
       <section className="py-14 lg:py-20 bg-[#EEF5FB] text-ink border-b border-line">
         <div className="max-w-[1240px] mx-auto px-6 sm:px-10">
 
-          <div className="max-w-[840px] mb-8">
-            <h2 className="text-[28px] sm:text-[38px] font-body font-normal text-ink mb-4 leading-tight">
-              How Northstar Supports NRI Buyers
-            </h2>
-            <p className="text-[15px] sm:text-[16px] text-muted font-light leading-relaxed mb-6">
-              Acquiring property from abroad requires trust, transparent execution, and constant communication. Our dedicated NRI advisory desk assists across every phase.
-            </p>
-            <h3 className="text-[13px] tracking-[0.16em] uppercase font-semibold text-accent mb-4 font-body">
-              Our Services Include
-            </h3>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-7">
+              <div className="mb-8">
+                <h2 className="text-[28px] sm:text-[38px] font-body font-normal text-ink mb-4 leading-tight">
+                  How Northstar Supports NRI Buyers
+                </h2>
+                <p className="text-[15px] sm:text-[16px] text-muted font-light leading-relaxed mb-6">
+                  Acquiring property from abroad requires trust, transparent execution, and constant communication. Our dedicated NRI advisory desk assists across every phase.
+                </p>
+                <h3 className="text-[13px] tracking-[0.16em] uppercase font-semibold text-accent mb-4 font-body">
+                  Our Services Include
+                </h3>
+              </div>
+
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-6 list-none p-0 m-0">
+                {northstarAssistance.map((item, idx) => (
+                  <li key={idx} className="flex items-center gap-3 p-3.5 rounded-xl bg-white border border-line shadow-sm">
+                    <span className="text-accent font-bold">✓</span>
+                    <span className="text-[13px] text-ink font-medium">{item}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <p className="text-[15px] text-ink/80 leading-relaxed">
+                Our goal is to make your property-buying experience simple, transparent, and comfortable.
+              </p>
+            </div>
+
+            <div className="lg:col-span-5">
+              <EditorialImageCard
+                src={imgAerialPool}
+                alt="Northstar SP Palacio rooftop infinity pool overlooking city lights"
+                accentText="Northstar NRI Concierge"
+                items={['Virtual project & construction walkthroughs', 'Dedicated documentation & loan coordination', 'Transparent milestone updates from abroad']}
+              />
+            </div>
           </div>
-
-          <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 mb-6 list-none p-0 m-0">
-            {northstarAssistance.map((item, idx) => (
-              <li key={idx} className="flex items-center gap-3 p-3.5 rounded-xl bg-white border border-line shadow-sm">
-                <span className="text-accent font-bold">✓</span>
-                <span className="text-[13px] text-ink font-medium">{item}</span>
-              </li>
-            ))}
-          </ul>
-
-          <p className="text-[15px] text-[#9CB5CB] leading-relaxed">
-            Our goal is to make your property-buying experience simple, transparent, and comfortable.
-          </p>
 
         </div>
       </section>
