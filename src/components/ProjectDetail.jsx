@@ -4,6 +4,7 @@ import { projectsData } from '../data/projectsData';
 import AmenitiesOptionD from './AmenitiesOptionD';
 import ExploreExperience from './ExploreExperience';
 import { submitZohoLead } from '../config/zohoLead';
+import { fetchProjectProgressPhotos } from '../config/galleryApi';
 
 const PROJECT_FORM_HEADING_RULES = [
   { pattern: /plot/i, heading: 'Find Your Plot' },
@@ -21,14 +22,30 @@ function getProjectFormHeading(project) {
   return match ? match.heading : 'Enquire Now';
 }
 
+const PROJECT_ID_ALIASES = {
+  district1: 'district-1',
+};
+
 export default function ProjectDetail({ projectId = 'sanctuary' }) {
-  const project = projectsData[projectId] || projectsData['sanctuary'];
+  const resolvedProjectId = PROJECT_ID_ALIASES[projectId] || projectId;
+  const project = projectsData[resolvedProjectId] || projectsData['sanctuary'];
   
   // Interactive States
   const [activeExperienceTab, setActiveExperienceTab] = useState('photos');
   const [isMuted, setIsMuted] = useState(true);
-  const [activeProgressTab, setActiveProgressTab] = useState('Photos');
-  const [currentProgressSlide, setCurrentProgressSlide] = useState(0);
+  const [progressUi, setProgressUi] = useState({ projectKey: project.id, tab: 'Photos', slide: 0 });
+  const activeProgressTab = progressUi.projectKey === project.id ? progressUi.tab : 'Photos';
+  const currentProgressSlide = progressUi.projectKey === project.id ? progressUi.slide : 0;
+  const setActiveProgressTab = (tab) =>
+    setProgressUi({ projectKey: project.id, tab, slide: 0 });
+  const setCurrentProgressSlide = (updater) =>
+    setProgressUi((prev) => {
+      const baseTab = prev.projectKey === project.id ? prev.tab : 'Photos';
+      const baseSlide = prev.projectKey === project.id ? prev.slide : 0;
+      const nextSlide = typeof updater === 'function' ? updater(baseSlide) : updater;
+      return { projectKey: project.id, tab: baseTab, slide: nextSlide };
+    });
+  const [cmsProgressPhotos, setCmsProgressPhotos] = useState([]);
   const [activeSection, setActiveSection] = useState('overview');
 
   // Form State
@@ -92,10 +109,23 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
     }
   }, [projectId]);
 
-  // Scroll to top on load/change
+  // Fetch CMS progress photos on project change and scroll to top
   useEffect(() => {
+    let active = true;
     window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [projectId]);
+
+    fetchProjectProgressPhotos(project.id)
+      .then((photos) => {
+        if (active) setCmsProgressPhotos(photos || []);
+      })
+      .catch(() => {
+        if (active) setCmsProgressPhotos([]);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [projectId, project.id]);
 
   // Scroll spy to highlight active section in secondary sub-navigation
   useEffect(() => {
@@ -148,7 +178,7 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
   };
 
   return (
-    <div className="bg-bg text-ink font-body project-detail-page">
+    <main className="bg-bg text-ink font-body project-detail-page">
 
       {/* ─────────────────────────────────────────────────────────────
           SECTION 1: HERO SPOTLIGHT BANNER (Lodha Malabar Style)
@@ -571,28 +601,54 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
       {/* ─────────────────────────────────────────────────────────────
           SECTION 7: CONSTRUCTION PROGRESS
       ───────────────────────────────────────────────────────────── */}
-      {project.constructionProgress && (
+      {(() => {
+        const mappedCmsPhotos = cmsProgressPhotos.map((item) => ({
+          ...item,
+          title: item.caption || `${project.name} Site Update`,
+          stage: item.date || 'Recent Update',
+          desc: item.caption || `Latest site progress update for ${project.name}.`,
+        }));
+        const baseProgress = project.constructionProgress;
+        if (!baseProgress && mappedCmsPhotos.length === 0) return null;
+
+        const constructionSection = {
+          eyebrow: baseProgress?.eyebrow || 'Construction Progress',
+          title: baseProgress?.title || `Watch ${project.name} Take Shape`,
+          subtitle:
+            baseProgress?.subtitle ||
+            `Follow the latest construction updates and site photographs from ${project.name}.`,
+          mediaTabs: baseProgress?.mediaTabs || ['Photos'],
+          photos: [...mappedCmsPhotos, ...(baseProgress?.photos || [])],
+          videos: baseProgress?.videos || [],
+        };
+        const activeItems =
+          activeProgressTab === 'Videos' ? constructionSection.videos : constructionSection.photos;
+        const safeSlideIndex = activeItems.length
+          ? Math.min(currentProgressSlide, activeItems.length - 1)
+          : 0;
+
+        return (
         <section className="py-20 lg:py-28 bg-[#EEF5FB] border-b border-line" id="construction">
           <div className="max-w-[1620px] mx-auto px-4 sm:px-8 lg:px-12">
             
             <div className="flex flex-wrap justify-between items-end gap-6 mb-14">
               <div>
                 <p className="text-[12px] sm:text-[13px] tracking-[0.24em] uppercase text-accent font-body font-semibold mb-2">
-                  {project.constructionProgress.eyebrow}
+                  {constructionSection.eyebrow}
                 </p>
                 <h2 className="text-[34px] sm:text-[42px] lg:text-[48px] font-body font-normal text-ink leading-tight">
-                  {project.constructionProgress.title}
+                  {constructionSection.title}
                 </h2>
               </div>
               <p className="text-muted font-light text-[15px] max-w-[460px] leading-relaxed">
-                {project.constructionProgress.subtitle}
+                {constructionSection.subtitle}
               </p>
             </div>
 
             {/* Media Selector Tabs: Photos & Videos */}
             <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
               <div className="flex items-center gap-2 bg-white p-1.5 rounded-xl border border-line shadow-sm">
-                {(project.constructionProgress.mediaTabs || ['Photos', 'Videos']).map((tab, idx) => (
+                {constructionSection.mediaTabs.map((tab, idx) => (
                   <button
                     key={idx}
                     onClick={() => {
@@ -612,18 +668,16 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
 
               {/* Slide Counter and Navigation for Desktop */}
               {(() => {
-                const items = activeProgressTab === 'Videos'
-                  ? (project.constructionProgress.videos || [])
-                  : (project.constructionProgress.photos || []);
+                const items = activeItems;
                 if (!items.length) return null;
                 return (
                   <div className="flex items-center gap-3">
                     <span className="text-[13px] font-mono tracking-wider text-muted font-medium">
-                      {String(currentProgressSlide + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
+                      {String(safeSlideIndex + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
                     </span>
                     <div className="flex items-center gap-1.5">
                       <button
-                        onClick={() => setCurrentProgressSlide((prev) => (prev === 0 ? items.length - 1 : prev - 1))}
+                        onClick={() => setCurrentProgressSlide((prev) => (prev <= 0 ? items.length - 1 : prev - 1))}
                         aria-label="Previous slide"
                         className="w-10 h-10 rounded-full border border-line bg-white hover:bg-[#EEF5FB] text-ink flex items-center justify-center transition-colors cursor-pointer shadow-sm hover:border-accent"
                       >
@@ -632,7 +686,7 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
                         </svg>
                       </button>
                       <button
-                        onClick={() => setCurrentProgressSlide((prev) => (prev === items.length - 1 ? 0 : prev + 1))}
+                        onClick={() => setCurrentProgressSlide((prev) => (prev >= items.length - 1 ? 0 : prev + 1))}
                         aria-label="Next slide"
                         className="w-10 h-10 rounded-full border border-line bg-white hover:bg-[#EEF5FB] text-ink flex items-center justify-center transition-colors cursor-pointer shadow-sm hover:border-accent"
                       >
@@ -648,11 +702,9 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
 
             {/* Split Media Viewer with Right-side Scroller */}
             {(() => {
-              const items = activeProgressTab === 'Videos'
-                ? (project.constructionProgress.videos || [])
-                : (project.constructionProgress.photos || []);
+              const items = activeItems;
               if (!items.length) return null;
-              const activeItem = items[currentProgressSlide] || items[0];
+              const activeItem = items[safeSlideIndex] || items[0];
 
               return (
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
@@ -664,14 +716,29 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
                         <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full">
                           <img
                             src={activeItem.image}
-                            alt=""
+                            alt={activeItem.caption || activeItem.title || ''}
                             className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
                           />
+
+                          {(activeItem.isCms && (activeItem.caption || activeItem.date)) && (
+                            <div className="absolute bottom-4 left-4 max-w-[65%] rounded-xl bg-black/65 backdrop-blur-md border border-white/15 px-3.5 py-2 text-white">
+                              {activeItem.date && (
+                                <p className="text-[10px] tracking-[0.16em] uppercase text-sky-200 font-semibold">
+                                  {activeItem.date}
+                                </p>
+                              )}
+                              {activeItem.caption && (
+                                <p className="text-[12px] sm:text-[13px] font-medium leading-snug line-clamp-2">
+                                  {activeItem.caption}
+                                </p>
+                              )}
+                            </div>
+                          )}
 
                           {/* Subtle arrow navigation overlay on image */}
                           <div className="absolute bottom-4 right-4 flex items-center gap-2">
                             <button
-                              onClick={() => setCurrentProgressSlide((prev) => (prev === 0 ? items.length - 1 : prev - 1))}
+                              onClick={() => setCurrentProgressSlide((prev) => (prev <= 0 ? items.length - 1 : prev - 1))}
                               aria-label="Previous photo"
                               className="w-9 h-9 rounded-full bg-black/60 hover:bg-black/90 backdrop-blur-md border border-white/20 text-white flex items-center justify-center transition-all cursor-pointer shadow-md"
                             >
@@ -680,10 +747,10 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
                               </svg>
                             </button>
                             <span className="text-[12px] font-mono tracking-wider text-white/90 bg-black/60 backdrop-blur-md px-2.5 py-1.5 rounded-full border border-white/20">
-                              {String(currentProgressSlide + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
+                              {String(safeSlideIndex + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
                             </span>
                             <button
-                              onClick={() => setCurrentProgressSlide((prev) => (prev === items.length - 1 ? 0 : prev + 1))}
+                              onClick={() => setCurrentProgressSlide((prev) => (prev >= items.length - 1 ? 0 : prev + 1))}
                               aria-label="Next photo"
                               className="w-9 h-9 rounded-full bg-black/60 hover:bg-black/90 backdrop-blur-md border border-white/20 text-white flex items-center justify-center transition-all cursor-pointer shadow-md"
                             >
@@ -724,7 +791,7 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
                     {/* Smooth Scroller for Thumbnails */}
                     <div className="grid grid-cols-2 lg:grid-cols-1 gap-3 overflow-y-auto max-h-[460px] sm:max-h-[500px] pr-1.5 thin-scrollbar">
                       {items.map((item, idx) => {
-                        const isSelected = currentProgressSlide === idx;
+                        const isSelected = safeSlideIndex === idx;
                         const thumb = item.image || item.poster;
 
                         return (
@@ -768,7 +835,8 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
 
           </div>
         </section>
-      )}
+        );
+      })()}
 
       {/* ─────────────────────────────────────────────────────────────
           SECTION 8: LOCATION & CONNECTIVITY (Clean Unified White Card Layout)
@@ -981,7 +1049,7 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
                           href={getWhatsAppShareUrl()}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#25D366]/20 hover:bg-[#25D366] text-[#25D366] hover:text-white text-[11px] font-medium transition-all"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[#25D366]/20 hover:bg-[#25D366] text-[#25D366] hover:text-white text-[11px] font-medium transition-all"
                           title="Share on WhatsApp"
                         >
                           <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
@@ -992,7 +1060,7 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
                         <button
                           type="button"
                           onClick={handleCopyBrochureLink}
-                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-white/10 hover:bg-white/20 text-white text-[11px] font-medium transition-all cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-white/10 hover:bg-white/20 text-white text-[11px] font-medium transition-all cursor-pointer"
                           title="Copy brochure link to clipboard"
                         >
                           {copiedBrochure ? (
@@ -1200,6 +1268,6 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
         </div>
       </section>
 
-    </div>
+    </main>
   );
 }

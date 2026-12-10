@@ -1,7 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import heroVideo from '../assets/hero video eden without eden logo.mp4';
-import { companyTestimonials } from '../data/testimonialsData';
+import { useTestimonials } from '../utils/useTestimonials';
+import { fetchFaqs } from '../config/galleryApi';
+import { useModalLock } from '../utils/useModalLock';
 import TestimonialCard from './TestimonialCard';
 import { scrollToSectionById, scrollToTopInstant } from '../utils/hashNavigation';
 
@@ -84,6 +86,25 @@ const faqsData = [
 export default function AboutCompany({ targetSection = null }) {
   const [activeFaq, setActiveFaq] = useState(null);
   const [selectedVideo, setSelectedVideo] = useState(null);
+  const [cmsFaqs, setCmsFaqs] = useState([]);
+  const { companyList } = useTestimonials();
+  useModalLock(Boolean(selectedVideo), () => setSelectedVideo(null));
+
+  useEffect(() => {
+    let active = true;
+    fetchFaqs()
+      .then((rows) => {
+        if (active) setCmsFaqs(rows || []);
+      })
+      .catch(() => {
+        if (active) setCmsFaqs([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const mergedFaqs = useMemo(() => [...cmsFaqs, ...faqsData], [cmsFaqs]);
 
   useEffect(() => {
     if (targetSection === 'faqs' || targetSection === 'testimonials') {
@@ -570,9 +591,9 @@ export default function AboutCompany({ targetSection = null }) {
 
           {/* ── 4-Column Grid: Alternating Video & Written Reviews matching Home Page ── */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-            {companyTestimonials.map((item, idx) => (
+            {companyList.map((item, idx) => (
               <TestimonialCard
-                key={item.id || `${item.name}-${idx}`}
+                key={item.cmsKey || item.id || `${item.name}-${idx}`}
                 item={item}
                 onSelectVideo={setSelectedVideo}
               />
@@ -602,15 +623,16 @@ export default function AboutCompany({ targetSection = null }) {
           </div>
 
           <div className="space-y-4">
-            {faqsData.map((faq, idx) => {
+            {mergedFaqs.map((faq, idx) => {
               const isOpen = activeFaq === idx;
               return (
                 <div
-                  key={idx}
+                  key={faq.id || idx}
                   className="border border-[#D8E6F2] rounded-lg overflow-hidden transition-colors"
                 >
                   <button
                     type="button"
+                    aria-expanded={isOpen}
                     onClick={() => setActiveFaq(isOpen ? null : idx)}
                     className="w-full flex items-center justify-between p-5 sm:p-6 text-left cursor-pointer bg-white hover:bg-white transition-colors"
                   >
@@ -651,7 +673,9 @@ export default function AboutCompany({ targetSection = null }) {
       <AnimatePresence>
         {selectedVideo && (
           <div 
-            className="fixed inset-0 z-[100] bg-ink/90 backdrop-blur-sm flex items-center justify-center p-4 lg:p-10"
+            className="fixed inset-0 z-[2147483647] bg-ink/90 backdrop-blur-sm flex items-center justify-center p-4 lg:p-10"
+            role="dialog"
+            aria-modal="true"
             onClick={() => setSelectedVideo(null)}
           >
             <motion.div

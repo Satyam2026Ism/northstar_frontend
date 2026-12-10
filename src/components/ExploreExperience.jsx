@@ -695,18 +695,23 @@ export default function ExploreExperience({ project, activeTab: controlledTab, o
 
       {/* Slide Navigation Indicators (Bottom Dots) */}
       {activeTab === 'photos' && (
-        <div className="flex items-center justify-center gap-2 mt-6 sm:mt-8">
+        <div className="flex items-center justify-center gap-1 mt-6 sm:mt-8">
           {photoSlides.map((_, idx) => (
             <button
               key={idx}
+              type="button"
               onClick={() => setCurrentSlide(idx)}
-              className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
-                activeSlide === idx 
-                  ? 'w-7 bg-[#07294A]' 
-                  : 'w-2 bg-[#CBD5E1] hover:bg-[#0B6FB5]'
-              }`}
+              className="min-w-[32px] min-h-[32px] inline-flex items-center justify-center cursor-pointer"
               aria-label={`Go to slide ${idx + 1}`}
-            />
+            >
+              <span
+                className={`h-2 rounded-full transition-all duration-300 ${
+                  activeSlide === idx
+                    ? 'w-7 bg-[#07294A]'
+                    : 'w-2 bg-[#CBD5E1] hover:bg-[#0B6FB5]'
+                }`}
+              />
+            </button>
           ))}
         </div>
       )}

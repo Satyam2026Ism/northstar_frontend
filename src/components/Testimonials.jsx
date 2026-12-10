@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
-import { homeTestimonials } from '../data/testimonialsData';
+import { useTestimonials } from '../utils/useTestimonials';
+import { useModalLock } from '../utils/useModalLock';
 import TestimonialCard from './TestimonialCard';
 
 export default function Testimonials() {
   const [activeVideo, setActiveVideo] = useState(null);
+  const { homeList } = useTestimonials();
+  useModalLock(Boolean(activeVideo), () => setActiveVideo(null));
 
   return (
     <section id="testimonials" className="bg-bg py-20 lg:py-28 border-t border-line overflow-hidden">
@@ -26,9 +29,9 @@ export default function Testimonials() {
 
         {/* ── 4-Column Grid: Alternating Video & Written Reviews ── */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-          {homeTestimonials.map((item, idx) => (
+          {homeList.map((item, idx) => (
             <TestimonialCard
-              key={item.id || `${item.name}-${idx}`}
+              key={item.cmsKey || item.id || `${item.name}-${idx}`}
               item={item}
               onSelectVideo={(selected) => setActiveVideo(selected.id)}
             />
@@ -40,7 +43,9 @@ export default function Testimonials() {
       {/* ── Video Modal Popup ── */}
       {activeVideo && (
         <div 
-          className="fixed inset-0 z-[100] bg-ink/90 backdrop-blur-sm flex items-center justify-center p-4 lg:p-10"
+          className="fixed inset-0 z-[2147483647] bg-ink/90 backdrop-blur-sm flex items-center justify-center p-4 lg:p-10"
+          role="dialog"
+          aria-modal="true"
           onClick={() => setActiveVideo(null)}
         >
           <div 

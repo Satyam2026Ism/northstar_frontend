@@ -70,49 +70,47 @@ export default function CredentialBand() {
     <section className="bg-bg py-8 lg:py-10 border-y border-line" id="credentials">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6">
         
-        {/* Single Row layout across all standard screens (scrollable on tiny mobile screens) */}
-        <div className="overflow-x-auto no-scrollbar">
-          <div className="flex items-center min-w-[960px] lg:min-w-0 w-full divide-x divide-line/70">
-            
-            {/* 1. Left Label: A Legacy of Trust */}
-            <div className="shrink-0 pr-6 sm:pr-8 lg:pr-10 flex flex-col justify-center">
-              <span className="text-[17px] sm:text-[19px] font-body font-medium text-ink whitespace-nowrap tracking-tight">
-                A Legacy of Trust
-              </span>
-              <div className="w-12 h-[2.5px] bg-accent mt-2 rounded-full" />
-            </div>
-
-            {/* 2. All 6 Stats in a single line side-by-side */}
-            <div className="flex-1 grid grid-cols-6 divide-x divide-line/70">
-              {stats.map((stat) => (
-                <div 
-                  key={stat.id} 
-                  className="flex flex-col items-center text-center px-3 sm:px-4 py-2 group"
-                >
-                  {/* Icon */}
-                  <div className="h-9 sm:h-10 flex items-center justify-center mb-2">
-                    <img 
-                      src={iconMap[stat.id]} 
-                      alt="" 
-                      className="h-7 w-7 sm:h-8 sm:w-8 object-contain transition-transform duration-300 group-hover:scale-110"
-                      loading="lazy"
-                    />
-                  </div>
-
-                  {/* Animated Number */}
-                  <h3 className="text-[24px] sm:text-[28px] lg:text-[30px] font-body font-normal text-ink leading-tight tracking-tight mb-1">
-                    <AnimatedCounter value={stat.value} />
-                  </h3>
-
-                  {/* Metric Label */}
-                  <p className="text-[12px] sm:text-[13px] text-muted font-body font-medium tracking-wide leading-snug line-clamp-2 max-w-[130px]">
-                    {stat.label}
-                  </p>
-                </div>
-              ))}
-            </div>
-
+        {/* Responsive Grid on Mobile/Tablet -> Single Divided Row on Desktop (lg+) */}
+        <div className="flex flex-col lg:flex-row lg:items-center gap-6 lg:gap-0 lg:divide-x lg:divide-line/70">
+          
+          {/* 1. Left / Top Label: A Legacy of Trust */}
+          <div className="shrink-0 lg:pr-10 flex flex-col items-center lg:items-start justify-center text-center lg:text-left">
+            <span className="text-[17px] sm:text-[19px] font-body font-medium text-ink whitespace-nowrap tracking-tight">
+              A Legacy of Trust
+            </span>
+            <div className="w-12 h-[2.5px] bg-accent mt-2 rounded-full" />
           </div>
+
+          {/* 2. All 6 Stats: 2x3 on phone, 3x2 on tablet, 6-in-a-row on desktop */}
+          <div className="flex-1 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-y-6 gap-x-3 lg:gap-0 lg:divide-x lg:divide-line/70">
+            {stats.map((stat) => (
+              <div 
+                key={stat.id} 
+                className="flex flex-col items-center text-center px-2 sm:px-4 py-1.5 lg:py-2 group"
+              >
+                {/* Icon */}
+                <div className="h-8 sm:h-10 flex items-center justify-center mb-1.5 sm:mb-2">
+                  <img 
+                    src={iconMap[stat.id]} 
+                    alt="" 
+                    className="h-7 w-7 sm:h-8 sm:w-8 object-contain transition-transform duration-300 group-hover:scale-110"
+                    loading="lazy"
+                  />
+                </div>
+
+                {/* Animated Number */}
+                <h3 className="text-[22px] sm:text-[26px] lg:text-[30px] font-body font-normal text-ink leading-tight tracking-tight mb-1">
+                  <AnimatedCounter value={stat.value} />
+                </h3>
+
+                {/* Metric Label */}
+                <p className="text-[12px] sm:text-[13px] text-muted font-body font-medium tracking-wide leading-snug max-w-[140px]">
+                  {stat.label}
+                </p>
+              </div>
+            ))}
+          </div>
+
         </div>
 
       </div>

@@ -116,7 +116,7 @@ export default function ContactUs({ type = 'general' }) {
 
     try {
       if (config.id === 'general') {
-        const [zohoResult] = await Promise.allSettled([
+        const [zohoResult, emailResult] = await Promise.allSettled([
           submitZohoLead({
             lastName: formData.name,
             mobile: formData.mobile,
@@ -127,6 +127,9 @@ export default function ContactUs({ type = 'general' }) {
           sendContactEmail(),
         ]);
 
+        if (emailResult.status === 'rejected') {
+          throw emailResult.reason;
+        }
         if (zohoResult.status === 'rejected') {
           throw zohoResult.reason;
         }

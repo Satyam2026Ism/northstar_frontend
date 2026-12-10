@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useModalLock } from '../utils/useModalLock';
 
 // Verified portrait images from src/assets/leadership
 import chairmanImg from '../assets/leadership/chairman.jpeg';
@@ -134,6 +135,7 @@ function MemberCard({ member, idx, onClick, isClickable }) {
 
 export default function Leadership() {
   const [activeLeader, setActiveLeader] = useState(null);
+  useModalLock(Boolean(activeLeader), () => setActiveLeader(null));
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
@@ -223,7 +225,9 @@ export default function Leadership() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
+            className="fixed inset-0 z-[2147483647] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
+            role="dialog"
+            aria-modal="true"
             onClick={() => setActiveLeader(null)}
           >
             <motion.div

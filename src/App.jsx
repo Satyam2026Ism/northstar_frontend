@@ -49,6 +49,15 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const isAdminRoute =
+      currentHash === '#admin' ||
+      currentHash === '#gallery-admin' ||
+      currentHash === '#cms';
+    document.body.classList.toggle('northstar-route-admin', isAdminRoute);
+    return () => document.body.classList.remove('northstar-route-admin');
+  }, [currentHash]);
+
+  useEffect(() => {
     if (!isSectionHash(currentHash) && !getAboutCompanyTargetSection(currentHash)) {
       scrollToTopInstant();
     }

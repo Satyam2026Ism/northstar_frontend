@@ -1,4 +1,5 @@
 import React from 'react';
+import { projectsData } from '../data/projectsData';
 
 // Import all logos
 import l1 from '../assets/AllLogosColorfulWEBP/Norhstar_Allura.webp';
@@ -18,20 +19,20 @@ import l14 from '../assets/AllLogosColorfulWEBP/Sanctuary.webp';
 
 export default function ProjectLogos() {
   const logos = [
-    { src: l1, scale: 'scale-100' },
-    { src: l2, scale: 'scale-100' },
-    { src: l3, scale: 'scale-125 brightness-0' }, // AMG Plaza
-    { src: l4, scale: 'scale-100' },
-    { src: l5, scale: 'scale-100' },
-    { src: l6, scale: 'scale-100' },
-    { src: l7, scale: 'scale-150' }, // Golden Valley
-    { src: l8, scale: 'scale-100' },
-    { src: l9, scale: 'scale-100' },
-    { src: l10, scale: 'scale-100' },
-    { src: l11, scale: 'scale-100' },
-    { src: l12, scale: 'scale-100' },
-    { src: l13, scale: 'scale-100' },
-    { src: l14, scale: 'scale-100' },
+    { id: 'allura', name: 'Northstar Allura', src: l1, scale: 'scale-100' },
+    { id: 'airport-boulevard', name: 'Northstar Airport Boulevard', src: l2, scale: 'scale-100' },
+    { id: 'amg-plaza', name: 'Northstar AMG Plaza', src: l3, scale: 'scale-105' },
+    { id: 'district-1', name: 'Northstar District 1', src: l4, scale: 'scale-100' },
+    { id: 'eden-gardens', name: 'Northstar Eden Gardens', src: l5, scale: 'scale-100' },
+    { id: 'garden-suites', name: 'Northstar Garden Suites', src: l6, scale: 'scale-100' },
+    { id: 'golden-valley', name: 'Northstar Golden Valley', src: l7, scale: 'scale-150' },
+    { id: 'hillside', name: 'Northstar Hillside', src: l8, scale: 'scale-100' },
+    { id: 'leela', name: 'Northstar Leela', src: l9, scale: 'scale-100' },
+    { id: 'mango-grove', name: 'Northstar Mango Grove', src: l10, scale: 'scale-100' },
+    { id: 'sp-palacio', name: 'Northstar SP Palacio', src: l11, scale: 'scale-100' },
+    { id: 'park-avenue', name: 'Northstar Park Avenue', src: l12, scale: 'scale-100' },
+    { id: 'veda', name: 'Northstar Veda', src: l13, scale: 'scale-100' },
+    { id: 'sanctuary', name: 'Northstar Sanctuary', src: l14, scale: 'scale-100' },
   ];
   
   // Duplicate array twice to ensure seamless infinite scroll
@@ -56,20 +57,26 @@ export default function ProjectLogos() {
         
         {/* Scrolling Content */}
         <div className="flex animate-marquee w-max items-center">
-          {infiniteLogos.map((logoItem, index) => (
-            <div 
-              key={index} 
-              className="flex-shrink-0 w-[180px] h-[100px] mx-8 flex items-center justify-center transition-all duration-300 lg:hover:-translate-y-1 cursor-pointer group"
-            >
-              <div className={`w-full h-full flex items-center justify-center ${logoItem.scale}`}>
-                <img 
-                  src={logoItem.src} 
-                  alt="Northstar Project Logo" 
-                  className="max-w-full max-h-full object-contain transition-transform duration-500 group-hover:scale-110"
-                />
-              </div>
-            </div>
-          ))}
+          {infiniteLogos.map((logoItem, index) => {
+            const href = projectsData[logoItem.id] ? `#project/${logoItem.id}` : '#coming-soon';
+            return (
+              <a
+                key={`${logoItem.id}-${index}`}
+                href={href}
+                title={logoItem.name}
+                aria-label={`View ${logoItem.name}`}
+                className="flex-shrink-0 w-[180px] h-[100px] mx-8 flex items-center justify-center transition-all duration-300 lg:hover:-translate-y-1 cursor-pointer group"
+              >
+                <div className={`w-full h-full flex items-center justify-center ${logoItem.scale}`}>
+                  <img 
+                    src={logoItem.src} 
+                    alt={logoItem.name} 
+                    className="max-w-full max-h-full object-contain transition-transform duration-500 group-hover:scale-110"
+                  />
+                </div>
+              </a>
+            );
+          })}
         </div>
       </div>
     </section>

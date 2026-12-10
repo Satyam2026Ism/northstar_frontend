@@ -1,4 +1,17 @@
 const TOKEN_STORAGE_KEY = 'northstar_gallery_admin_token';
+export const MAX_CMS_IMAGE_BYTES = 10 * 1024 * 1024;
+const ALLOWED_CMS_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+
+export function validateCmsImageFile(file) {
+  if (!file) return 'Please choose an image file.';
+  if (!ALLOWED_CMS_IMAGE_TYPES.has(file.type)) {
+    return 'Only JPG, PNG, and WEBP image files are allowed.';
+  }
+  if (file.size > MAX_CMS_IMAGE_BYTES) {
+    return 'Image must be 10 MB or smaller.';
+  }
+  return '';
+}
 
 const ENV_GALLERY_API_URL = (import.meta.env.VITE_GALLERY_API_URL || '')
   .trim()
@@ -108,7 +121,9 @@ async function apiRequest(path, { method = 'GET', body, token, isFormData = fals
   }
 
   if (!res.ok) {
-    throw new Error(data?.error || `Request failed (${res.status}).`);
+    const err = new Error(data?.error || `Request failed (${res.status}).`);
+    err.status = res.status;
+    throw err;
   }
 
   return data;
@@ -178,4 +193,256 @@ export async function deleteGalleryItem(dbId, token = getStoredAdminToken()) {
     method: 'DELETE',
     token,
   });
+}
+
+function buildFieldsPayload(fields, file = null) {
+  if (!file) return fields;
+  const formData = new FormData();
+  for (const [key, value] of Object.entries(fields)) {
+    formData.append(key, String(value ?? ''));
+  }
+  formData.append('image', file);
+  return formData;
+}
+
+function normalizeTimelineFields({ year, title, description, projectHref = '' }) {
+  return {
+    year: String(year || '').trim(),
+    title: String(title || '').trim(),
+    description: String(description || '').trim(),
+    projectHref: String(projectHref || '').trim(),
+  };
+}
+
+export async function fetchTimelineMilestones() {
+  const data = await apiRequest('/timeline');
+  return data?.milestones || [];
+}
+
+export async function createTimelineMilestone(payload, token = getStoredAdminToken()) {
+  const body = buildFieldsPayload(normalizeTimelineFields(payload), payload.file);
+  const data = await apiRequest('/timeline', {
+    method: 'POST',
+    body,
+    token,
+    isFormData: true,
+  });
+  return data?.milestone;
+}
+
+export async function updateTimelineMilestone(dbId, payload, token = getStoredAdminToken()) {
+  const hasFile = Boolean(payload.file);
+  const body = buildFieldsPayload(normalizeTimelineFields(payload), payload.file);
+  const data = await apiRequest(`/timeline/${dbId}`, {
+    method: 'PATCH',
+    body,
+    token,
+    isFormData: hasFile,
+  });
+  return data?.milestone;
+}
+
+export async function deleteTimelineMilestone(dbId, token = getStoredAdminToken()) {
+  return apiRequest(`/timeline/${dbId}`, {
+    method: 'DELETE',
+    token,
+  });
+}
+
+function normalizeBlogFields({ title, slug = '', publishedDate = '', category = '', excerpt = '', content = '' }) {
+  return {
+    title: String(title || '').trim(),
+    slug: String(slug || '').trim(),
+    publishedDate: String(publishedDate || '').trim(),
+    category: String(category || '').trim(),
+    excerpt: String(excerpt || '').trim(),
+    content: String(content || '').trim(),
+  };
+}
+
+export async function fetchBlogPosts() {
+  const data = await apiRequest('/blogs');
+  return data?.posts || [];
+}
+
+export async function createBlogPost(payload, token = getStoredAdminToken()) {
+  const body = buildFieldsPayload(normalizeBlogFields(payload), payload.file);
+  const data = await apiRequest('/blogs', {
+    method: 'POST',
+    body,
+    token,
+    isFormData: true,
+  });
+  return data?.post;
+}
+
+export async function updateBlogPost(dbId, payload, token = getStoredAdminToken()) {
+  const hasFile = Boolean(payload.file);
+  const body = buildFieldsPayload(normalizeBlogFields(payload), payload.file);
+  const data = await apiRequest(`/blogs/${dbId}`, {
+    method: 'PATCH',
+    body,
+    token,
+    isFormData: hasFile,
+  });
+  return data?.post;
+}
+
+export async function deleteBlogPost(dbId, token = getStoredAdminToken()) {
+  return apiRequest(`/blogs/${dbId}`, {
+    method: 'DELETE',
+    token,
+  });
+}
+
+async function createCmsResource(path, fields, file, resultKey, token = getStoredAdminToken()) {
+  const hasFile = Boolean(file);
+  const body = buildFieldsPayload(fields, file);
+  const data = await apiRequest(path, {
+    method: 'POST',
+    body,
+    token,
+    isFormData: hasFile,
+  });
+  return data?.[resultKey];
+}
+
+async function updateCmsResource(path, dbId, fields, file, resultKey, token = getStoredAdminToken()) {
+  const hasFile = Boolean(file);
+  const body = buildFieldsPayload(fields, file);
+  const data = await apiRequest(`${path}/${dbId}`, {
+    method: 'PATCH',
+    body,
+    token,
+    isFormData: hasFile,
+  });
+  return data?.[resultKey];
+}
+
+async function deleteCmsResource(path, dbId, token = getStoredAdminToken()) {
+  return apiRequest(`${path}/${dbId}`, {
+    method: 'DELETE',
+    token,
+  });
+}
+
+function normalizeProgressFields(payload) {
+  return {
+    projectId: payload.projectId ?? '',
+    caption: payload.caption ?? '',
+    progressDate: payload.progressDate ?? payload.date ?? '',
+  };
+}
+
+export async function fetchProjectProgressPhotos(projectId = '') {
+  const suffix = projectId ? `?projectId=${encodeURIComponent(projectId)}` : '';
+  const data = await apiRequest(`/project-progress${suffix}`);
+  return data?.photos || [];
+}
+
+export async function createProjectProgressPhoto(payload, token = getStoredAdminToken()) {
+  return createCmsResource('/project-progress', normalizeProgressFields(payload), payload.file, 'photo', token);
+}
+
+export async function updateProjectProgressPhoto(dbId, payload, token = getStoredAdminToken()) {
+  return updateCmsResource('/project-progress', dbId, normalizeProgressFields(payload), payload.file, 'photo', token);
+}
+
+export async function deleteProjectProgressPhoto(dbId, token = getStoredAdminToken()) {
+  return deleteCmsResource('/project-progress', dbId, token);
+}
+
+export async function fetchCareerOpenings(activeOnly = false) {
+  const suffix = activeOnly ? '?activeOnly=true' : '';
+  const data = await apiRequest(`/careers/openings${suffix}`);
+  return data?.openings || [];
+}
+
+export async function createCareerOpening(payload, token = getStoredAdminToken()) {
+  return createCmsResource('/careers/openings', payload, null, 'opening', token);
+}
+
+export async function updateCareerOpening(dbId, payload, token = getStoredAdminToken()) {
+  return updateCmsResource('/careers/openings', dbId, payload, null, 'opening', token);
+}
+
+export async function deleteCareerOpening(dbId, token = getStoredAdminToken()) {
+  return deleteCmsResource('/careers/openings', dbId, token);
+}
+
+function normalizeAwardFields(payload) {
+  return {
+    year: payload.year ?? '',
+    title: payload.title ?? '',
+    recipient: payload.recipient ?? '',
+    organization: payload.organization ?? '',
+  };
+}
+
+export async function fetchAwards() {
+  const data = await apiRequest('/awards');
+  return data?.awards || [];
+}
+
+export async function createAward(payload, token = getStoredAdminToken()) {
+  return createCmsResource('/awards', normalizeAwardFields(payload), payload.file, 'award', token);
+}
+
+export async function updateAward(dbId, payload, token = getStoredAdminToken()) {
+  return updateCmsResource('/awards', dbId, normalizeAwardFields(payload), payload.file, 'award', token);
+}
+
+export async function deleteAward(dbId, token = getStoredAdminToken()) {
+  return deleteCmsResource('/awards', dbId, token);
+}
+
+export async function fetchTestimonials() {
+  const data = await apiRequest('/testimonials');
+  return data?.testimonials || [];
+}
+
+export async function createTestimonial(payload, token = getStoredAdminToken()) {
+  return createCmsResource('/testimonials', payload, null, 'testimonial', token);
+}
+
+export async function updateTestimonial(dbId, payload, token = getStoredAdminToken()) {
+  return updateCmsResource('/testimonials', dbId, payload, null, 'testimonial', token);
+}
+
+export async function deleteTestimonial(dbId, token = getStoredAdminToken()) {
+  return deleteCmsResource('/testimonials', dbId, token);
+}
+
+export async function fetchUpcomingProjects() {
+  const data = await apiRequest('/upcoming-projects');
+  return data?.projects || [];
+}
+
+export async function createUpcomingProject(payload, token = getStoredAdminToken()) {
+  return createCmsResource('/upcoming-projects', payload, null, 'project', token);
+}
+
+export async function updateUpcomingProject(dbId, payload, token = getStoredAdminToken()) {
+  return updateCmsResource('/upcoming-projects', dbId, payload, null, 'project', token);
+}
+
+export async function deleteUpcomingProject(dbId, token = getStoredAdminToken()) {
+  return deleteCmsResource('/upcoming-projects', dbId, token);
+}
+
+export async function fetchFaqs() {
+  const data = await apiRequest('/faqs');
+  return data?.faqs || [];
+}
+
+export async function createFaq(payload, token = getStoredAdminToken()) {
+  return createCmsResource('/faqs', payload, null, 'faq', token);
+}
+
+export async function updateFaq(dbId, payload, token = getStoredAdminToken()) {
+  return updateCmsResource('/faqs', dbId, payload, null, 'faq', token);
+}
+
+export async function deleteFaq(dbId, token = getStoredAdminToken()) {
+  return deleteCmsResource('/faqs', dbId, token);
 }

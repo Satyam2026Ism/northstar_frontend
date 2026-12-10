@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react'
 import logoImg from '../assets/Northstar-logo_webp_file-removebg-preview.webp'
 import { siteConfig } from '../siteConfig'
+import { fetchUpcomingProjects } from '../config/galleryApi'
+import { useModalLock } from '../utils/useModalLock'
 
 // Hierarchy data for Projects Dropdown
 const hydProjects = {
@@ -37,12 +39,37 @@ export default function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [showSuperNav, setShowSuperNav] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [activeDesktopMenu, setActiveDesktopMenu] = useState(null);
+  const [mobileOpenSection, setMobileOpenSection] = useState(null);
   const [openHyd, setOpenHyd] = useState(false);
   const [openVizag, setOpenVizag] = useState(false);
   const [showUpcomingHyd, setShowUpcomingHyd] = useState(false);
   const [showUpcomingVizag, setShowUpcomingVizag] = useState(false);
   const [showCompletedHyd, setShowCompletedHyd] = useState(false);
   const [showCompletedVizag, setShowCompletedVizag] = useState(false);
+  const [cmsUpcoming, setCmsUpcoming] = useState([]);
+
+  useModalLock(isMobileMenuOpen, () => {
+    setIsMobileMenuOpen(false);
+    setMobileOpenSection(null);
+  });
+
+  useEffect(() => {
+    let active = true;
+    fetchUpcomingProjects()
+      .then((rows) => {
+        if (active) setCmsUpcoming(rows || []);
+      })
+      .catch(() => {
+        if (active) setCmsUpcoming([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const upcomingHyd = [...cmsUpcoming.filter((p) => p.city === 'Hyderabad'), ...hydProjects.upcoming];
+  const upcomingVizag = [...cmsUpcoming.filter((p) => p.city === 'Visakhapatnam'), ...vizagProjects.upcoming];
 
   // Dynamically calculate and expose header height to CSS variable --header-height
   useEffect(() => {
@@ -95,8 +122,38 @@ export default function Header() {
     else document.body.style.overflow = 'auto';
   }, [isMobileMenuOpen]);
 
+  // Close open dropdown panels on Escape, hash navigation, or clicks outside the header
+  useEffect(() => {
+    const closeMenus = () => setActiveDesktopMenu(null);
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setActiveDesktopMenu(null);
+        setIsMobileMenuOpen(false);
+        setMobileOpenSection(null);
+      }
+    };
+    const handlePointerDown = (e) => {
+      if (headerRef.current && !headerRef.current.contains(e.target)) {
+        setActiveDesktopMenu(null);
+      }
+    };
+
+    window.addEventListener('hashchange', closeMenus);
+    window.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('pointerdown', handlePointerDown);
+    return () => {
+      window.removeEventListener('hashchange', closeMenus);
+      window.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('pointerdown', handlePointerDown);
+    };
+  }, []);
+
   const handleNavClick = (e, targetHash) => {
+    setActiveDesktopMenu(null);
     setIsMobileMenuOpen(false);
+    setMobileOpenSection(null);
+    setOpenHyd(false);
+    setOpenVizag(false);
     setShowCompletedHyd(false);
     setShowCompletedVizag(false);
     setShowUpcomingHyd(false);
@@ -110,8 +167,40 @@ export default function Header() {
     }
   };
 
+  const toggleMobileSection = (section) => {
+    setMobileOpenSection((prev) => (prev === section ? null : section));
+  };
+
+  const getDesktopMenuHandlers = (key) => ({
+    onMouseEnter: () => {
+      if (window.innerWidth >= 960) setActiveDesktopMenu(key);
+    },
+    onMouseLeave: () => {
+      if (window.innerWidth >= 960) {
+        setActiveDesktopMenu((prev) => (prev === key ? null : prev));
+      }
+    },
+  });
+
+  const getChevronClass = (key) =>
+    `w-3 h-3 transition-transform duration-300 opacity-70 ${
+      activeDesktopMenu === key ? 'min-[960px]:-scale-y-100' : ''
+    } ${mobileOpenSection === key ? 'max-[959px]:rotate-180' : ''}`;
+
+  const getDropdownPanelClass = (key, alignClass = 'min-[960px]:left-1/2 min-[960px]:-translate-x-1/2') =>
+    `min-[960px]:absolute ${alignClass} min-[960px]:top-full pt-2 transition-all duration-200 z-50 max-[959px]:static max-[959px]:opacity-100 max-[959px]:visible max-[959px]:pointer-events-auto max-[959px]:translate-y-0 ${
+      activeDesktopMenu === key
+        ? 'min-[960px]:opacity-100 min-[960px]:visible min-[960px]:pointer-events-auto min-[960px]:translate-y-0'
+        : 'min-[960px]:opacity-0 min-[960px]:invisible min-[960px]:pointer-events-none min-[960px]:translate-y-2'
+    } ${mobileOpenSection === key ? 'max-[959px]:block' : 'max-[959px]:hidden'}`;
+
   return (
-    <header ref={headerRef} className="fixed top-0 left-0 w-full z-50 transition-all duration-500">
+    <header
+      ref={headerRef}
+      className={`fixed top-0 left-0 w-full transition-all duration-500 ${
+        isMobileMenuOpen ? 'z-[2147483647]' : 'z-50'
+      }`}
+    >
       
       {/* ── Thin Super Navbar: Social Media, Direct Line & Email (Hidden on Hero video) ── */}
       <div 
@@ -207,15 +296,17 @@ export default function Header() {
       {/* ── Main Navbar ── */}
       <div 
         className={`transition-all duration-500 ${
-          isScrolled || isMobileMenuOpen
-            ? 'bg-white/95 backdrop-blur-md border-b border-line shadow-sm py-3.5' 
-            : 'bg-gradient-to-b from-black/60 via-black/20 to-transparent py-5 lg:py-6'
+          isMobileMenuOpen
+            ? 'bg-white border-b border-line shadow-sm py-3.5'
+            : isScrolled
+              ? 'bg-white/95 backdrop-blur-md border-b border-line shadow-sm py-3.5' 
+              : 'bg-gradient-to-b from-black/60 via-black/20 to-transparent py-5 lg:py-6'
         }`}
       >
         <div className="max-w-[1360px] mx-auto px-6 sm:px-10 flex items-center justify-between gap-4">
           
           {/* Left: Brand Logo */}
-          <div className="flex items-center min-w-[150px] lg:min-w-[200px]">
+          <div className="relative z-50 flex items-center min-w-[150px] lg:min-w-[200px]">
             <a
               href="#top"
               aria-label="Northstar Homes, home"
@@ -235,26 +326,29 @@ export default function Header() {
           {/* Center: Desktop Navigation */}
           <nav
             aria-label="Primary"
+            data-lenis-prevent={isMobileMenuOpen ? 'true' : undefined}
             className={`
               ${isMobileMenuOpen 
-                ? 'fixed inset-0 bg-white z-40 flex flex-col pt-[96px] pb-10 px-8 gap-6 overflow-y-auto h-[100dvh]' 
+                ? 'fixed inset-0 bg-white z-40 flex flex-col pt-[96px] pb-28 px-8 gap-5 overflow-y-auto overscroll-contain h-[100dvh]' 
                 : 'hidden min-[960px]:flex items-center justify-center'} 
               gap-6 lg:gap-8 text-[13px] lg:text-[14px] tracking-[0.16em] uppercase font-nav transition-colors duration-500
               ${isScrolled || isMobileMenuOpen ? 'text-ink font-semibold' : 'text-white font-medium drop-shadow-[0_2px_6px_rgba(0,0,0,0.8)]'}
             `}
           >
             {/* 1. About Dropdown */}
-            <div className="relative group">
+            <div className="relative" {...getDesktopMenuHandlers('about')}>
               <button 
                 type="button"
+                aria-expanded={activeDesktopMenu === 'about' || mobileOpenSection === 'about'}
+                onClick={() => toggleMobileSection('about')}
                 className="flex items-center gap-1.5 uppercase outline-none py-2 hover:text-accent transition-colors cursor-pointer max-[959px]:w-full max-[959px]:justify-between max-[959px]:border-b max-[959px]:border-line max-[959px]:pb-3"
               >
                 About
-                <svg className="w-3 h-3 transition-transform duration-300 group-hover:-scale-y-100 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className={getChevronClass('about')} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
-              <div className="min-[960px]:absolute min-[960px]:left-1/2 min-[960px]:-translate-x-1/2 min-[960px]:top-full pt-2 opacity-0 invisible translate-y-2 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-300 z-50 max-[959px]:static max-[959px]:opacity-100 max-[959px]:visible max-[959px]:translate-y-0 max-[959px]:hidden group-hover:max-[959px]:block">
+              <div className={getDropdownPanelClass('about')}>
                 <div className="w-[200px] max-[959px]:w-full bg-[#07294A]/98 backdrop-blur-xl rounded-[20px] p-2 border border-white/10 shadow-[0_25px_50px_rgba(0,0,0,0.5)] normal-case tracking-normal flex flex-col text-white font-nav">
                   <a 
                     href="#about-company" 
@@ -282,20 +376,22 @@ export default function Header() {
             </div>
 
             {/* 2. Projects Dropdown */}
-            <div className="relative group">
+            <div className="relative" {...getDesktopMenuHandlers('projects')}>
               <button 
                 type="button"
+                aria-expanded={activeDesktopMenu === 'projects' || mobileOpenSection === 'projects'}
+                onClick={() => toggleMobileSection('projects')}
                 className="flex items-center gap-1.5 uppercase outline-none py-2 hover:text-accent transition-colors cursor-pointer max-[959px]:w-full max-[959px]:justify-between max-[959px]:border-b max-[959px]:border-line max-[959px]:pb-3"
               >
                 Projects
-                <svg className="w-3 h-3 transition-transform duration-300 group-hover:-scale-y-100 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className={getChevronClass('projects')} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
 
               {/* Desktop & Mobile Dropdown Menu matching uploaded mockups */}
-              <div className="min-[960px]:absolute min-[960px]:left-1/2 min-[960px]:-translate-x-1/2 min-[960px]:top-full pt-2 opacity-0 invisible translate-y-2 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-300 z-50 max-[959px]:static max-[959px]:opacity-100 max-[959px]:visible max-[959px]:translate-y-0 max-[959px]:hidden group-hover:max-[959px]:block">
-                <div className="w-[290px] max-h-[82vh] overflow-y-auto no-scrollbar bg-[#07294A]/98 backdrop-blur-xl rounded-[22px] p-2.5 border border-white/10 shadow-[0_25px_50px_rgba(0,0,0,0.5)] normal-case tracking-normal flex flex-col text-white">
+              <div className={getDropdownPanelClass('projects')}>
+                <div className="w-[290px] max-[959px]:w-full max-h-[82vh] max-[959px]:max-h-none overflow-y-auto no-scrollbar bg-[#07294A]/98 backdrop-blur-xl rounded-[22px] p-2.5 border border-white/10 shadow-[0_25px_50px_rgba(0,0,0,0.5)] normal-case tracking-normal flex flex-col text-white">
 
                   {/* ── HYDERABAD SECTION ── */}
                   <div className="flex flex-col">
@@ -374,7 +470,7 @@ export default function Header() {
                             </div>
                             <div className="flex items-center gap-1.5">
                               <span className="text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-white/10 text-white/60 font-mono">
-                                Soon
+                                {upcomingHyd.length > 0 ? upcomingHyd.length : 'Soon'}
                               </span>
                               <svg 
                                 className={`w-3.5 h-3.5 transition-transform duration-200 ${showUpcomingHyd ? 'rotate-180 text-white' : 'text-white/60'}`} 
@@ -387,13 +483,13 @@ export default function Header() {
                             </div>
                           </button>
 
-                          {/* Upcoming Projects Dropdown Panel (Empty for now) */}
+                          {/* Upcoming Projects Dropdown Panel */}
                           {showUpcomingHyd && (
                             <div className="pl-3 pr-2 py-1.5 flex flex-col border-l border-white/15 ml-2 mt-1">
-                              {hydProjects.upcoming && hydProjects.upcoming.length > 0 ? (
-                                hydProjects.upcoming.map((proj) => (
+                              {upcomingHyd.length > 0 ? (
+                                upcomingHyd.map((proj) => (
                                   <a
-                                    key={proj.name}
+                                    key={proj.id || proj.name}
                                     href={proj.href}
                                     onClick={(e) => handleNavClick(e, proj.href)}
                                     className="py-1 px-2 text-[13px] font-body text-white/80 hover:text-white transition-all block cursor-pointer rounded-lg hover:bg-white/[0.05]"
@@ -547,7 +643,7 @@ export default function Header() {
                             </div>
                             <div className="flex items-center gap-1.5">
                               <span className="text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-white/10 text-white/60 font-mono">
-                                Soon
+                                {upcomingVizag.length > 0 ? upcomingVizag.length : 'Soon'}
                               </span>
                               <svg 
                                 className={`w-3.5 h-3.5 transition-transform duration-200 ${showUpcomingVizag ? 'rotate-180 text-white' : 'text-white/60'}`} 
@@ -560,13 +656,13 @@ export default function Header() {
                             </div>
                           </button>
 
-                          {/* Upcoming Projects Dropdown Panel (Empty for now) */}
+                          {/* Upcoming Projects Dropdown Panel */}
                           {showUpcomingVizag && (
                             <div className="pl-3 pr-2 py-1.5 flex flex-col border-l border-white/15 ml-2 mt-1">
-                              {vizagProjects.upcoming && vizagProjects.upcoming.length > 0 ? (
-                                vizagProjects.upcoming.map((proj) => (
+                              {upcomingVizag.length > 0 ? (
+                                upcomingVizag.map((proj) => (
                                   <a
-                                    key={proj.name}
+                                    key={proj.id || proj.name}
                                     href={proj.href}
                                     onClick={(e) => handleNavClick(e, proj.href)}
                                     className="py-1 px-2 text-[13px] font-body text-white/80 hover:text-white transition-all block cursor-pointer rounded-lg hover:bg-white/[0.05]"
@@ -645,17 +741,19 @@ export default function Header() {
             </div>
 
             {/* 3. Resources Dropdown (exact items from screenshot) */}
-            <div className="relative group">
+            <div className="relative" {...getDesktopMenuHandlers('resources')}>
               <button 
                 type="button"
+                aria-expanded={activeDesktopMenu === 'resources' || mobileOpenSection === 'resources'}
+                onClick={() => toggleMobileSection('resources')}
                 className="flex items-center gap-1.5 uppercase outline-none py-2 hover:text-accent transition-colors cursor-pointer max-[959px]:w-full max-[959px]:justify-between max-[959px]:border-b max-[959px]:border-line max-[959px]:pb-3"
               >
                 Resources
-                <svg className="w-3 h-3 transition-transform duration-300 group-hover:-scale-y-100 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className={getChevronClass('resources')} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
-              <div className="min-[960px]:absolute min-[960px]:left-1/2 min-[960px]:-translate-x-1/2 min-[960px]:top-full pt-2 opacity-0 invisible translate-y-2 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-300 z-50 max-[959px]:static max-[959px]:opacity-100 max-[959px]:visible max-[959px]:translate-y-0 max-[959px]:hidden group-hover:max-[959px]:block">
+              <div className={getDropdownPanelClass('resources')}>
                 <div className="w-[230px] max-[959px]:w-full bg-[#07294A]/98 backdrop-blur-xl rounded-[20px] p-2 border border-white/10 shadow-[0_25px_50px_rgba(0,0,0,0.5)] normal-case tracking-normal flex flex-col text-white">
                   {[
                     { label: 'Blogs', href: '#blogs' },
@@ -681,24 +779,32 @@ export default function Header() {
             <a 
               href="#careers" 
               onClick={(e) => handleNavClick(e, '#careers')} 
-              className="py-2 hover:text-accent transition-colors max-[959px]:border-b max-[959px]:border-line max-[959px]:pb-3 whitespace-nowrap"
+              className="py-2 hover:text-accent transition-colors max-[959px]:block max-[959px]:w-full max-[959px]:border-b max-[959px]:border-line max-[959px]:pb-3 whitespace-nowrap"
             >
               Career
             </a>
 
             {/* 5. Contact Us Dropdown (Exact 4 options from screenshot) */}
-            <div className="relative group">
+            <div className="relative" {...getDesktopMenuHandlers('contact')}>
               <a 
                 href="#contact" 
-                onClick={(e) => handleNavClick(e, '#contact')} 
+                aria-expanded={activeDesktopMenu === 'contact' || mobileOpenSection === 'contact'}
+                onClick={(e) => {
+                  if (window.innerWidth < 960) {
+                    e.preventDefault();
+                    toggleMobileSection('contact');
+                  } else {
+                    handleNavClick(e, '#contact');
+                  }
+                }}
                 className="flex items-center gap-1.5 uppercase outline-none py-2 hover:text-accent transition-colors cursor-pointer max-[959px]:w-full max-[959px]:justify-between max-[959px]:border-b max-[959px]:border-line max-[959px]:pb-3 whitespace-nowrap"
               >
                 Contact Us
-                <svg className="w-3 h-3 transition-transform duration-300 group-hover:-scale-y-100 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className={getChevronClass('contact')} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M19 9l-7 7-7-7" />
                 </svg>
               </a>
-              <div className="min-[960px]:absolute min-[960px]:right-0 min-[960px]:top-full pt-2 opacity-0 invisible translate-y-2 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-300 z-50 max-[959px]:static max-[959px]:opacity-100 max-[959px]:visible max-[959px]:translate-y-0 max-[959px]:hidden group-hover:max-[959px]:block">
+              <div className={getDropdownPanelClass('contact', 'min-[960px]:right-0')}>
                 <div className="w-[280px] max-[959px]:w-full bg-[#07294A]/98 backdrop-blur-xl rounded-[20px] p-2 border border-white/10 shadow-[0_25px_50px_rgba(0,0,0,0.5)] normal-case tracking-normal flex flex-col text-white">
                   {[
                     { label: 'General Enquiry', href: '#contact' },
@@ -773,11 +879,19 @@ export default function Header() {
 
           {/* Mobile Hamburger Button */}
           <button 
-            className={`min-[960px]:hidden p-2 z-50 transition-colors ${
+            type="button"
+            className={`min-[960px]:hidden p-2 z-50 transition-colors cursor-pointer ${
               isScrolled || isMobileMenuOpen ? 'text-ink' : 'text-white drop-shadow-md'
             }`}
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            onClick={() => {
+              setIsMobileMenuOpen((prev) => {
+                const next = !prev;
+                if (!next) setMobileOpenSection(null);
+                return next;
+              });
+            }}
             aria-label="Toggle menu"
+            aria-expanded={isMobileMenuOpen}
           >
             <div className="w-6 h-5 flex flex-col justify-between items-end">
               <span className={`block h-[2px] bg-current transition-all duration-300 ${isMobileMenuOpen ? 'w-6 rotate-45 translate-y-[9px]' : 'w-6'}`} />

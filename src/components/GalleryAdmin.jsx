@@ -1,5 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import logoImg from '../assets/Northstar-logo_webp_file-removebg-preview.webp';
+import TimelineAdminSection from './TimelineAdminSection';
+import BlogAdminSection from './BlogAdminSection';
+import ProjectProgressAdminSection from './ProjectProgressAdminSection';
+import CareersAdminSection from './CareersAdminSection';
+import AwardsAdminSection from './AwardsAdminSection';
+import TestimonialsAdminSection from './TestimonialsAdminSection';
+import SiteExtrasAdminSection from './SiteExtrasAdminSection';
 import {
   clearStoredAdminToken,
   createGalleryCategory,
@@ -10,16 +17,85 @@ import {
   isGalleryApiConfigured,
   loginGalleryAdmin,
   uploadGalleryImage,
+  validateCmsImageFile,
   verifyGalleryAdminSession,
 } from '../config/galleryApi';
 
-const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
-const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const ADMIN_TABS = {
+  gallery: {
+    id: 'gallery',
+    label: 'Gallery Media',
+    heading: 'Manage Gallery Categories & Images',
+    previewHref: '#gallery',
+    previewLabel: 'View Live Gallery →',
+  },
+  timeline: {
+    id: 'timeline',
+    label: 'Timeline Years',
+    heading: 'Manage Timeline Milestones',
+    previewHref: '#timeline',
+    previewLabel: 'View Live Timeline →',
+  },
+  blogs: {
+    id: 'blogs',
+    label: 'Blogs',
+    heading: 'Manage Blog Articles',
+    previewHref: '#blogs',
+    previewLabel: 'View Live Blogs →',
+  },
+  progress: {
+    id: 'progress',
+    label: 'Progress Photos',
+    heading: 'Manage Project Progress Photos',
+    previewHref: '#project/sanctuary',
+    previewLabel: 'View Project Page →',
+  },
+  careers: {
+    id: 'careers',
+    label: 'Careers',
+    heading: 'Manage Career Openings',
+    previewHref: '#careers',
+    previewLabel: 'View Live Careers →',
+  },
+  awards: {
+    id: 'awards',
+    label: 'Awards',
+    heading: 'Manage Awards & Recognitions',
+    previewHref: '#awards',
+    previewLabel: 'View Live Awards →',
+  },
+  testimonials: {
+    id: 'testimonials',
+    label: 'Testimonials',
+    heading: 'Manage Customer Testimonials',
+    previewHref: '#testimonials',
+    previewLabel: 'View Testimonials →',
+  },
+  extras: {
+    id: 'extras',
+    label: 'Upcoming & FAQs',
+    heading: 'Manage Upcoming Projects & Company FAQs',
+    previewHref: '#faqs',
+    previewLabel: 'View Live FAQs →',
+  },
+};
+
+const ADMIN_SECTION_COMPONENTS = {
+  timeline: TimelineAdminSection,
+  blogs: BlogAdminSection,
+  progress: ProjectProgressAdminSection,
+  careers: CareersAdminSection,
+  awards: AwardsAdminSection,
+  testimonials: TestimonialsAdminSection,
+  extras: SiteExtrasAdminSection,
+};
 
 export default function GalleryAdmin() {
   const configured = isGalleryApiConfigured();
   const [checkingSession, setCheckingSession] = useState(configured);
   const [admin, setAdmin] = useState(null);
+  const [activeTab, setActiveTab] = useState('gallery');
+  const activeTabMeta = ADMIN_TABS[activeTab] || ADMIN_TABS.gallery;
 
   // Login form state
   const [email, setEmail] = useState('');
@@ -130,14 +206,9 @@ export default function GalleryAdmin() {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
-      setStatusBanner({ type: 'error', text: 'Only JPG, PNG, and WEBP image files are allowed.' });
-      e.target.value = '';
-      return;
-    }
-
-    if (file.size > MAX_IMAGE_BYTES) {
-      setStatusBanner({ type: 'error', text: 'Image must be 10 MB or smaller.' });
+    const validationError = validateCmsImageFile(file);
+    if (validationError) {
+      setStatusBanner({ type: 'error', text: validationError });
       e.target.value = '';
       return;
     }
@@ -236,32 +307,32 @@ export default function GalleryAdmin() {
     <div className="min-h-screen bg-bg text-ink font-body flex flex-col">
       {/* Admin Top Bar */}
       <header className="bg-[#07294A] text-white border-b border-white/10">
-        <div className="max-w-[1360px] mx-auto px-6 sm:px-10 py-4 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <a href="#top" className="inline-block">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-10 py-4 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3 sm:gap-4">
+            <a href="#top" className="inline-block shrink-0">
               <img
                 src={logoImg}
                 alt="Northstar Homes"
-                className="h-10 w-auto object-contain brightness-0 invert"
+                className="h-9 sm:h-10 w-auto object-contain brightness-0 invert"
               />
             </a>
             <div className="h-6 w-px bg-white/20" />
             <div>
               <span className="text-[10px] uppercase tracking-[0.22em] text-[#4FA3E3] font-semibold block">
-                Gallery CMS
+                Northstar CMS
               </span>
-              <h1 className="text-[16px] sm:text-[18px] font-medium text-white !text-white leading-tight">
-                Media &amp; Category Portal
+              <h1 className="text-[15px] sm:text-[18px] font-medium text-white !text-white leading-tight">
+                Full Website CMS Portal
               </h1>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <a
-              href="#gallery"
+              href={activeTabMeta.previewHref}
               className="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[12px] tracking-[0.12em] uppercase font-medium transition-colors"
             >
-              View Live Gallery &rarr;
+              {activeTabMeta.previewLabel}
             </a>
             {admin && (
               <button
@@ -276,7 +347,7 @@ export default function GalleryAdmin() {
         </div>
       </header>
 
-      <main className="flex-1 max-w-[1360px] w-full mx-auto px-6 sm:px-10 py-10 sm:py-14">
+      <main className="flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-10 py-8 sm:py-14">
         {!configured ? (
           <div className="max-w-[640px] mx-auto bg-white border border-line rounded-2xl p-8 sm:p-10 shadow-sm">
             <p className="text-[11px] uppercase tracking-[0.22em] text-accent font-semibold mb-2">
@@ -309,7 +380,7 @@ export default function GalleryAdmin() {
               Admin Sign In
             </h2>
             <p className="text-[14px] text-muted mb-6">
-              Sign in with your administrator email and password to manage gallery categories and images.
+              Sign in with your administrator email and password to manage gallery media, timeline milestones, and blogs.
             </p>
 
             {loginError && (
@@ -365,26 +436,42 @@ export default function GalleryAdmin() {
                 disabled={isLoggingIn}
                 className="w-full py-3.5 rounded-lg bg-accent hover:bg-[#084E82] text-white text-[13px] tracking-[0.18em] uppercase font-semibold transition-colors cursor-pointer disabled:opacity-60"
               >
-                {isLoggingIn ? 'Signing In...' : 'Sign In to Gallery CMS'}
+                {isLoggingIn ? 'Signing In...' : 'Sign In to Northstar CMS'}
               </button>
             </form>
           </div>
         ) : (
-          <div className="space-y-10">
-            {/* Signed-in info & Feedback Banner */}
+          <div className="space-y-8">
+            {/* Signed-in info & Section Switcher */}
             <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-line">
               <div>
                 <p className="text-[12px] uppercase tracking-[0.18em] text-accent font-semibold">
                   Signed in as {admin.email}
                 </p>
                 <h2 className="text-[28px] sm:text-[34px] font-normal text-ink mt-1">
-                  Manage Gallery Categories &amp; Images
+                  {activeTabMeta.heading}
                 </h2>
               </div>
-              <p className="text-[13px] text-muted max-w-md">
-                Newly uploaded images appear immediately on <a href="#gallery" className="text-accent font-semibold underline">#gallery</a>{' '}
-                alongside the existing built-in collection.
-              </p>
+
+              <div className="inline-flex flex-wrap p-1 rounded-xl bg-soft border border-line gap-1">
+                {Object.values(ADMIN_TABS).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveTab(tab.id);
+                      setStatusBanner({ type: '', text: '' });
+                    }}
+                    className={`px-4 py-2 rounded-lg text-[12px] tracking-[0.12em] uppercase font-semibold transition-all cursor-pointer ${
+                      activeTab === tab.id
+                        ? 'bg-accent text-white shadow-sm'
+                        : 'text-ink hover:text-accent'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
             {statusBanner.text && (
@@ -399,6 +486,15 @@ export default function GalleryAdmin() {
                 {statusBanner.text}
               </div>
             )}
+
+            {(() => {
+              const SectionComponent = ADMIN_SECTION_COMPONENTS[activeTab];
+              if (SectionComponent) {
+                return <SectionComponent onStatusChange={setStatusBanner} />;
+              }
+              return null;
+            })() || (
+            <div className="space-y-10">
 
             {/* Top Grid: Upload Form + Category Manager */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -606,6 +702,8 @@ export default function GalleryAdmin() {
                 </div>
               )}
             </section>
+            </div>
+            )}
           </div>
         )}
       </main>

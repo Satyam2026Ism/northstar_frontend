@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import blogPosts from '../data/blogPostsFull.json';
+import { useBlogPosts } from '../utils/useBlogPosts';
 
 export default function BlogPost({ slug }) {
+  const { posts: blogPosts, loadingCms } = useBlogPosts();
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -11,19 +12,25 @@ export default function BlogPost({ slug }) {
   }, [slug]);
 
   // Find post by slug or index
-  const { post, prevPost, nextPost } = useMemo(() => {
+  const { post, prevPost, nextPost, matchedExact } = useMemo(() => {
     const index = blogPosts.findIndex(
       (p) => p.slug === slug || String(p.id) === String(slug)
     );
     if (index === -1) {
-      return { post: blogPosts[0], prevPost: null, nextPost: blogPosts[1] || null };
+      return {
+        post: blogPosts[0],
+        prevPost: null,
+        nextPost: blogPosts[1] || null,
+        matchedExact: false,
+      };
     }
     return {
       post: blogPosts[index],
       prevPost: index > 0 ? blogPosts[index - 1] : null,
       nextPost: index < blogPosts.length - 1 ? blogPosts[index + 1] : null,
+      matchedExact: true,
     };
-  }, [slug]);
+  }, [blogPosts, slug]);
 
   // Compute estimated reading time
   const readTime = useMemo(() => {
@@ -41,6 +48,14 @@ export default function BlogPost({ slug }) {
       setTimeout(() => setCopied(false), 2200);
     }
   };
+
+  if (!matchedExact && loadingCms) {
+    return (
+      <main className="min-h-screen bg-[#F9FBFC] pt-36 pb-20 px-6 text-center">
+        <p className="text-muted text-[15px] font-body">Loading article...</p>
+      </main>
+    );
+  }
 
   if (!post) {
     return (
@@ -116,7 +131,7 @@ export default function BlogPost({ slug }) {
           {/* Category Chip & Read Time */}
           <div className="flex flex-wrap items-center gap-3 mb-4">
             <span className="text-[11px] tracking-[0.22em] uppercase font-body font-bold text-accent bg-[#EEF5FB] px-3.5 py-1 rounded-full border border-[#D8E6F2]">
-              Real Estate & Architecture
+              {post.category || 'Real Estate & Architecture'}
             </span>
             <span className="text-muted text-[13px] font-body flex items-center gap-1.5">
               <svg className="w-3.5 h-3.5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -34,12 +34,31 @@
 
 /* ── Base resets ── */
 @layer base {
+  html,
+  body {
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
   body {
     font-family: var(--font-body);
     font-weight: 400; /* Regular */
     color: var(--color-muted); /* Soft Grey (#556475) */
     background-color: var(--color-bg); /* Warm creamy tone (#F8F6F2) */
     -webkit-font-smoothing: antialiased;
+  }
+
+  /* Keep public chat widget hidden on private CMS admin route or when a fullscreen overlay/modal is open */
+  body.northstar-route-admin #chatbox-container,
+  body.northstar-route-admin #kenytChatWindow,
+  body.northstar-route-admin iframe[src*="kenyt.ai"],
+  body.northstar-overlay-open #chatbox-container,
+  body.northstar-overlay-open #kenytChatWindow,
+  body.northstar-overlay-open iframe[src*="kenyt.ai"] {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    visibility: hidden !important;
+    transform: translate3d(0, 200vh, 0) !important;
   }
 
   /* Headings: Montserrat (consistent with body) */

@@ -1,6 +1,7 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { submitApiForm } from '../config/galleryApi';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
+import { motion } from 'framer-motion';
+import { fetchCareerOpenings, submitApiForm } from '../config/galleryApi';
+import { CAREER_DEPARTMENT_OPTIONS, CAREER_EXPERIENCE_OPTIONS } from '../data/careersData';
 
 // Openings list across Northstar departments
 const openingsData = [
@@ -96,27 +97,9 @@ const openingsData = [
   }
 ];
 
-const departmentOptions = [
-  'Design',
-  'QS',
-  'Procurement',
-  'Engineering',
-  'Sales',
-  'CRM',
-  'Marketing',
-  'Admin/HR',
-  'Legal & Liaisoning',
-  'Accounts & Finance',
-  'Other'
-];
+const departmentOptions = CAREER_DEPARTMENT_OPTIONS;
 
-const experienceOptions = [
-  'Fresher',
-  '1–3 Years',
-  '3–5 Years',
-  '5–10 Years',
-  '10+ Years'
-];
+const experienceOptions = CAREER_EXPERIENCE_OPTIONS;
 
 const MAX_RESUME_BYTES = 4 * 1024 * 1024;
 const ALLOWED_RESUME_EXTENSIONS = ['.pdf', '.doc', '.docx'];
@@ -140,6 +123,7 @@ function FormSectionHeader({ number, title }) {
 
 export default function Careers() {
   const [activeDeptFilter, setActiveDeptFilter] = useState('All');
+  const [cmsOpenings, setCmsOpenings] = useState([]);
   const [selectedFile, setSelectedFile] = useState(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -148,7 +132,18 @@ export default function Careers() {
   const fileInputRef = useRef(null);
 
   useEffect(() => {
+    let active = true;
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    fetchCareerOpenings(true)
+      .then((rows) => {
+        if (active) setCmsOpenings(rows || []);
+      })
+      .catch(() => {
+        if (active) setCmsOpenings([]);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Application Form State
@@ -168,10 +163,20 @@ export default function Careers() {
     consent: false
   });
 
+  const mergedOpenings = useMemo(
+    () => [...cmsOpenings, ...openingsData],
+    [cmsOpenings]
+  );
+
+  const visibleDepartments = useMemo(
+    () => Array.from(new Set([...departmentOptions, ...mergedOpenings.map((item) => item.dept)])),
+    [mergedOpenings]
+  );
+
   // Filter openings
   const filteredOpenings = activeDeptFilter === 'All'
-    ? openingsData
-    : openingsData.filter(item => item.dept === activeDeptFilter);
+    ? mergedOpenings
+    : mergedOpenings.filter(item => item.dept === activeDeptFilter);
 
   const handleApplyClick = (position, dept) => {
     setFormData(prev => ({
@@ -676,22 +681,22 @@ export default function Careers() {
           <div className="flex flex-wrap gap-2 sm:gap-2.5 mb-10 pb-4 border-b border-[#C6DAEC]">
             <button
               onClick={() => setActiveDeptFilter('All')}
-              className={`px-4 sm:px-5 py-2 rounded-full text-[11px] sm:text-[12px] tracking-[0.14em] uppercase font-body transition-all duration-300 cursor-pointer ${
+              className={`px-4 sm:px-5 py-2.5 sm:py-2 rounded-full text-[11px] sm:text-[12px] tracking-[0.14em] uppercase font-body transition-all duration-300 cursor-pointer ${
                 activeDeptFilter === 'All'
                   ? 'bg-ink text-white font-semibold shadow-md'
                   : 'bg-white text-ink/80 hover:text-accent hover:border-accent font-medium border border-[#C6DAEC]'
               }`}
             >
-              All Openings ({openingsData.length})
+              All Openings ({mergedOpenings.length})
             </button>
-            {departmentOptions.slice(0, 8).map((dept, idx) => {
-              const count = openingsData.filter(item => item.dept === dept).length;
+            {visibleDepartments.map((dept, idx) => {
+              const count = mergedOpenings.filter(item => item.dept === dept).length;
               if (count === 0) return null;
               return (
                 <button
                   key={idx}
                   onClick={() => setActiveDeptFilter(dept)}
-                  className={`px-4 sm:px-5 py-2 rounded-full text-[11px] sm:text-[12px] tracking-[0.14em] uppercase font-body transition-all duration-300 cursor-pointer ${
+                  className={`px-4 sm:px-5 py-2.5 sm:py-2 rounded-full text-[11px] sm:text-[12px] tracking-[0.14em] uppercase font-body transition-all duration-300 cursor-pointer ${
                     activeDeptFilter === dept
                       ? 'bg-ink text-white font-semibold shadow-md'
                       : 'bg-white text-ink/80 hover:text-accent hover:border-accent font-medium border border-[#C6DAEC]'

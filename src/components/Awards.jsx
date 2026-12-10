@@ -1,5 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { fetchAwards } from '../config/galleryApi';
+import { useModalLock } from '../utils/useModalLock';
 
 // Award Images from src/assets/awards
 import youngAchieverImg from '../assets/awards/young-achiever-award.jpg';
@@ -72,12 +74,29 @@ const awardsData = [
 
 export default function Awards() {
   const [selectedAward, setSelectedAward] = useState(null);
+  const [cmsAwards, setCmsAwards] = useState([]);
+  useModalLock(Boolean(selectedAward), () => setSelectedAward(null));
 
   useEffect(() => {
+    let active = true;
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
+
+    fetchAwards()
+      .then((rows) => {
+        if (active) setCmsAwards(rows || []);
+      })
+      .catch(() => {
+        if (active) setCmsAwards([]);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
+
+  const allAwards = useMemo(() => [...cmsAwards, ...awardsData], [cmsAwards]);
 
   return (
     <main className="min-h-screen bg-[#FFFFFF] text-[#1A1A1A] pt-28 sm:pt-36 pb-28">
@@ -98,7 +117,7 @@ export default function Awards() {
 
         {/* ── Rectangular Frame Visuals Grid ── */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 lg:gap-x-10 gap-y-14">
-          {awardsData.map((item, idx) => (
+          {allAwards.map((item, idx) => (
             <motion.div
               key={item.id}
               initial={{ opacity: 0, y: 15 }}
@@ -164,7 +183,9 @@ export default function Awards() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/85 backdrop-blur-md"
+            className="fixed inset-0 z-[2147483647] flex items-center justify-center p-4 sm:p-6 bg-black/85 backdrop-blur-md"
+            role="dialog"
+            aria-modal="true"
             onClick={() => setSelectedAward(null)}
           >
             <motion.div

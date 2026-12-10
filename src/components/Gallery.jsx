@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { fetchGalleryFeed, isGalleryApiConfigured } from '../config/galleryApi';
+import { useModalLock } from '../utils/useModalLock';
 
 // Real project & elevation imagery
 import imgAllura from '../assets/projects/allura.webp';
@@ -66,6 +67,7 @@ export default function Gallery() {
   const [selectedMedia, setSelectedMedia] = useState(null);
   const [cmsItems, setCmsItems] = useState([]);
   const [cmsCategories, setCmsCategories] = useState([]);
+  useModalLock(Boolean(selectedMedia), () => setSelectedMedia(null));
 
   useEffect(() => {
     if (!isGalleryApiConfigured()) return;
@@ -104,18 +106,19 @@ export default function Gallery() {
 
   return (
     <main className="min-h-screen bg-bg text-ink pt-[90px] sm:pt-[106px]">
+      <h1 className="sr-only">Northstar Homes Visual Gallery</h1>
       
       {/* ── Northstar Brand Filter Strip (Option 1: Crisp Clean Luxury) ── */}
-      <div className="w-full bg-bg border-b border-line flex flex-wrap items-center">
+      <div className="w-full bg-bg border-b border-line flex flex-col sm:flex-row sm:items-center">
         
         {/* Brand Accent Filter Pill */}
-        <div className="bg-accent text-white px-6 sm:px-8 py-3.5 sm:py-4 flex items-center gap-2.5 text-[11px] sm:text-[12px] font-body tracking-[0.2em] uppercase font-semibold shrink-0 shadow-sm">
+        <div className="bg-accent text-white px-4 sm:px-8 py-2.5 sm:py-4 flex items-center gap-2.5 text-[11px] sm:text-[12px] font-body tracking-[0.2em] uppercase font-semibold shrink-0 shadow-sm">
           <span>GALLERY FILTER</span>
           <span className="text-[13px] leading-none">&rarr;</span>
         </div>
 
         {/* Category Navigation Links */}
-        <div className="flex-1 flex items-center gap-6 sm:gap-8 px-6 sm:px-8 py-3 overflow-x-auto no-scrollbar">
+        <div className="w-full sm:flex-1 flex items-center gap-5 sm:gap-8 px-4 sm:px-8 py-2 sm:py-3 overflow-x-auto no-scrollbar">
           {categories.map((cat) => {
             const isActive = activeCategory === cat;
             return (
@@ -123,10 +126,10 @@ export default function Gallery() {
                 key={cat}
                 type="button"
                 onClick={() => setActiveCategory(cat)}
-                className={`text-[11px] sm:text-[12px] font-body tracking-[0.18em] uppercase transition-colors duration-200 shrink-0 cursor-pointer ${
+                className={`py-1.5 text-[11px] sm:text-[12px] font-body tracking-[0.18em] uppercase transition-colors duration-200 shrink-0 cursor-pointer ${
                   isActive
-                    ? 'text-accent font-semibold border-b-2 border-accent pb-1'
-                    : 'text-muted hover:text-ink font-medium pb-1'
+                    ? 'text-accent font-semibold border-b-2 border-accent'
+                    : 'text-muted hover:text-ink font-medium'
                 }`}
               >
                 {cat}
@@ -198,7 +201,9 @@ export default function Gallery() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-[#041629]/95 backdrop-blur-md flex items-center justify-center p-2 sm:p-6"
+            className="fixed inset-0 z-[2147483647] bg-[#041629]/95 backdrop-blur-md flex items-center justify-center p-2 sm:p-6"
+            role="dialog"
+            aria-modal="true"
             onClick={() => setSelectedMedia(null)}
           >
             <div 

@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import blogPosts from '../data/blogPostsFull.json';
+import { useBlogPosts } from '../utils/useBlogPosts';
 
 export default function BlogListing() {
+  const { posts: blogPosts } = useBlogPosts();
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const postsPerPage = 12;
@@ -21,7 +22,7 @@ export default function BlogListing() {
         p.title.toLowerCase().includes(q) ||
         p.excerpt.toLowerCase().includes(q)
     );
-  }, [searchQuery]);
+  }, [blogPosts, searchQuery]);
 
   const totalPages = Math.ceil(filteredPosts.length / postsPerPage) || 1;
   const currentPosts = useMemo(() => {
@@ -65,7 +66,7 @@ export default function BlogListing() {
                 type="text"
                 value={searchQuery}
                 onChange={handleSearchChange}
-                placeholder="Search across all 59 articles..."
+                placeholder={`Search across all ${blogPosts.length} articles...`}
                 className="w-full px-5 py-3.5 pl-12 rounded-full bg-soft/70 text-ink text-[14px] font-body shadow-sm border border-line focus:outline-none focus:ring-2 focus:ring-accent"
               />
               <svg
@@ -115,16 +116,20 @@ export default function BlogListing() {
                 key={post.id}
                 className="bg-white rounded-2xl border border-line overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 flex flex-col group"
               >
-                {/* One Starting Thumbnail Photo (Full banner preserved, zero text clipping) */}
+                {/* One Starting Thumbnail Photo */}
                 <a
                   href={`#blog/${post.slug}`}
-                  className="block relative overflow-hidden aspect-[16/5.2] bg-white border-b border-line flex items-center justify-center px-2 py-1"
+                  className={`block relative overflow-hidden bg-white border-b border-line flex items-center justify-center ${
+                    post.isCms ? 'aspect-[16/9]' : 'aspect-[16/5.2] px-2 py-1'
+                  }`}
                 >
                   <img
                     src={post.featured_image}
                     alt={post.title}
                     loading="lazy"
-                    className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-[1.02]"
+                    className={`w-full h-full transition-transform duration-500 group-hover:scale-[1.02] ${
+                      post.isCms ? 'object-cover' : 'object-contain'
+                    }`}
                     onError={(e) => {
                       e.currentTarget.onerror = null;
                       e.currentTarget.src = '/assets/hero-image-watermark-removed.webp';
@@ -181,23 +186,23 @@ export default function BlogListing() {
             PAGINATION CONTROLS
         ─────────────────────────────────────────────────────────── */}
         {totalPages > 1 && (
-          <div className="mt-12 pt-8 border-t border-line flex items-center justify-center gap-2">
+          <div className="mt-12 pt-8 border-t border-line flex flex-wrap items-center justify-center gap-2">
             <button
               type="button"
               disabled={currentPage === 1}
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-              className="px-4 py-2 rounded-lg border border-line bg-white text-xs font-semibold uppercase tracking-wider disabled:opacity-40 disabled:cursor-not-allowed hover:bg-soft transition-colors"
+              className="px-3 sm:px-4 py-2 rounded-lg border border-line bg-white text-xs font-semibold uppercase tracking-wider disabled:opacity-40 disabled:cursor-not-allowed hover:bg-soft transition-colors"
             >
               Previous
             </button>
 
-            <div className="flex items-center gap-1.5 px-3">
+            <div className="flex flex-wrap items-center justify-center gap-1.5 px-1 sm:px-3">
               {Array.from({ length: totalPages }, (_, i) => i + 1).map((num) => (
                 <button
                   key={num}
                   type="button"
                   onClick={() => setCurrentPage(num)}
-                  className={`w-9 h-9 rounded-lg text-xs font-semibold transition-all ${
+                  className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg text-xs font-semibold transition-all ${
                     currentPage === num
                       ? 'bg-accent text-white shadow'
                       : 'bg-white border border-line text-ink hover:bg-soft'
@@ -212,7 +217,7 @@ export default function BlogListing() {
               type="button"
               disabled={currentPage === totalPages}
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-              className="px-4 py-2 rounded-lg border border-line bg-white text-xs font-semibold uppercase tracking-wider disabled:opacity-40 disabled:cursor-not-allowed hover:bg-soft transition-colors"
+              className="px-3 sm:px-4 py-2 rounded-lg border border-line bg-white text-xs font-semibold uppercase tracking-wider disabled:opacity-40 disabled:cursor-not-allowed hover:bg-soft transition-colors"
             >
               Next
             </button>

@@ -15,12 +15,12 @@ import {
 
 // Developments directory data
 const addressesData = [
-  { name: 'Sanctuary', location: 'Plots & Villas · Tukkuguda', href: '#ongoing-projects' },
-  { name: 'SP Palacio', location: 'Luxury Villas · South Hyderabad', href: '#ongoing-projects' },
-  { name: 'Allura', location: 'Gated Community · South Hyderabad', href: '#ongoing-projects' },
-  { name: 'Park Avenue', location: 'Premium Residences · Vizag', href: '#ongoing-projects' },
-  { name: 'Golden Valley', location: 'Plotted Community · Vizag', href: '#ongoing-projects' },
-  { name: 'Eden Gardens', location: 'Completed Community · Vizag', href: '#completed-projects' },
+  { name: 'Sanctuary', location: 'Plots & Villas · Tukkuguda', href: '#project/sanctuary' },
+  { name: 'SP Palacio', location: 'Luxury Villas · South Hyderabad', href: '#project/sp-palacio' },
+  { name: 'Allura', location: 'Gated Community · South Hyderabad', href: '#project/allura' },
+  { name: 'Park Avenue', location: 'Premium Residences · Vizag', href: '#project/park-avenue' },
+  { name: 'Golden Valley', location: 'Plotted Community · Vizag', href: '#project/golden-valley' },
+  { name: 'Eden Gardens', location: 'Completed Community · Vizag', href: '#project/eden-gardens' },
 ];
 
 // Company directory data
@@ -300,9 +300,9 @@ export default function Footer() {
                 href="https://wa.me/918657553355?text=Hello%20Northstar%20Homes%2C%20I%20would%20like%20to%20schedule%20a%20site%20visit."
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center w-full py-2.5 px-4 rounded-xl text-[12px] font-semibold tracking-[0.14em] uppercase transition-all shadow-sm bg-[#0B6FB5] text-white hover:bg-white hover:text-[#07294A]"
+                className="inline-flex items-center justify-center w-full py-2.5 px-3.5 rounded-xl text-[11.5px] sm:text-[12px] font-semibold tracking-[0.12em] uppercase whitespace-nowrap transition-all shadow-sm bg-[#0B6FB5] text-white hover:bg-white hover:text-[#07294A]"
               >
-                Schedule Site Visit &rarr;
+                Schedule A Site Visit &rarr;
               </a>
             </div>
           </div>
@@ -337,7 +337,7 @@ export default function Footer() {
                   <span className="block text-[10.5px] uppercase tracking-[0.16em] font-medium font-body text-[#8FA7BD]">
                     Member of
                   </span>
-                  <span className="block text-[13.5px] font-medium font-body text-white whitespace-nowrap">
+                  <span className="block text-[13.5px] font-medium font-body text-white sm:whitespace-nowrap">
                     {item.name}
                   </span>
                 </div>
