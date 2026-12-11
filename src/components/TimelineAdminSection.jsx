@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { builtInMilestones } from '../data/timelineMilestones';
 import { projectsData } from '../data/projectsData';
+import BuiltInCmsSection from './BuiltInCmsSection';
+import InlineDeleteButton from './InlineDeleteButton';
 import {
   createTimelineMilestone,
   deleteTimelineMilestone,
@@ -429,14 +431,10 @@ export default function TimelineAdminSection({ onStatusChange }) {
                         >
                           Edit
                         </button>
-                        <button
-                          type="button"
-                          disabled={deletingId === item.dbId}
-                          onClick={() => handleDelete(item)}
-                          className="px-3.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-[11.5px] font-semibold uppercase tracking-wider cursor-pointer disabled:opacity-50"
-                        >
-                          {deletingId === item.dbId ? 'Deleting...' : 'Delete'}
-                        </button>
+                        <InlineDeleteButton
+                          busy={deletingId === item.dbId}
+                          onConfirm={() => handleDelete(item)}
+                        />
                       </div>
                     </div>
                   </div>
@@ -445,49 +443,25 @@ export default function TimelineAdminSection({ onStatusChange }) {
             )}
           </div>
 
-          {/* Built-in Years Reference */}
-          <div className="bg-white border border-line rounded-2xl p-6 sm:p-8 shadow-sm">
-            <h4 className="text-[16px] font-medium text-ink mb-1">
-              Built-in Heritage Years (2012–2024)
-            </h4>
-            <p className="text-[13px] text-muted mb-4">
-              Built-in milestones stay live automatically. Click &ldquo;Customize&rdquo; on any year to override it with a new CMS entry.
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {builtInMilestones.map((item) => {
-                const isOverridden = cmsYearSet.has(String(item.year));
-                return (
-                  <div
-                    key={item.year}
-                    className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-soft/50 border border-line"
-                  >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-[12.5px] font-mono font-semibold text-accent">
-                          {item.year}
-                        </span>
-                        {isOverridden && (
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-accent text-white font-semibold uppercase tracking-wider">
-                            Customized
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-[12.5px] text-ink truncate">{item.italicTitle}</p>
-                    </div>
-                    {!isOverridden && (
-                      <button
-                        type="button"
-                        onClick={() => handleCustomizeBuiltIn(item)}
-                        className="text-[11px] font-semibold uppercase tracking-wider text-accent hover:text-ink shrink-0 cursor-pointer"
-                      >
-                        Customize
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+          {/* Built-in Heritage Years */}
+          <BuiltInCmsSection
+            module="timeline"
+            onStatusChange={onStatusChange}
+            title="Built-in Heritage Years"
+            subtitle="Customize copy or remove/restore any built-in milestone year (2012–2024) on #timeline and Heritage."
+            items={builtInMilestones.map((item) => {
+              const isOverridden = cmsYearSet.has(String(item.year));
+              return {
+                itemKey: String(item.year),
+                title: `${item.year} — ${item.italicTitle}`,
+                badge: isOverridden ? `${item.year} · Customized` : String(item.year),
+                meta: item.description,
+                image: item.image,
+                raw: item,
+              };
+            })}
+            onCustomize={(wrapped) => handleCustomizeBuiltIn(wrapped.raw)}
+          />
         </div>
       </div>
     </div>

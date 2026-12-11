@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { builtInAllTestimonials } from '../data/testimonialsData';
+import BuiltInCmsSection from './BuiltInCmsSection';
 import InlineDeleteButton from './InlineDeleteButton';
 import {
   createTestimonial,
@@ -345,7 +347,7 @@ export default function TestimonialsAdminSection({ onStatusChange }) {
             <p className="text-[14px] text-muted py-10 text-center">Loading testimonials...</p>
           ) : testimonials.length === 0 ? (
             <p className="text-[14px] text-muted py-10 text-center">
-              No CMS testimonials added yet. Built-in homeowner stories remain live.
+              No CMS testimonials added yet. Manage default homeowner stories below.
             </p>
           ) : (
             <div className="space-y-3">
@@ -404,6 +406,26 @@ export default function TestimonialsAdminSection({ onStatusChange }) {
           )}
         </div>
       </div>
+
+      <BuiltInCmsSection
+        module="testimonials"
+        onStatusChange={onStatusChange}
+        title="Built-in Customer Testimonials"
+        subtitle="Default homeowner videos & reviews across Home and About Company. Delete to hide; restore anytime."
+        items={builtInAllTestimonials.map((item) => ({
+          itemKey: item.builtInKey,
+          title: item.name || item.project || 'Homeowner Testimonial',
+          badge: item.type === 'video' ? 'Video' : 'Quote',
+          meta:
+            item.type === 'quote'
+              ? `${item.project || ''} — ${item.quote || ''}`
+              : item.project || '',
+          image:
+            item.type === 'video'
+              ? `https://img.youtube.com/vi/${item.id}/hqdefault.jpg`
+              : undefined,
+        }))}
+      />
     </div>
   );
 }

@@ -1,10 +1,11 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react'
 import { motion } from 'framer-motion'
 import { builtInMilestones } from '../data/timelineMilestones'
-import { fetchTimelineMilestones, isGalleryApiConfigured } from '../config/galleryApi'
+import { fetchHiddenKeySet, fetchTimelineMilestones, isGalleryApiConfigured } from '../config/galleryApi'
 
 export default function Timeline() {
   const [cmsMilestones, setCmsMilestones] = useState([])
+  const [hiddenTimelineKeys, setHiddenTimelineKeys] = useState(() => new Set())
   const [hoveredIndex, setHoveredIndex] = useState(null)
   const containerRef = useRef(null)
   const cardRefs = useRef([])
@@ -13,14 +14,15 @@ export default function Timeline() {
     if (!isGalleryApiConfigured()) return undefined
     let active = true
 
-    fetchTimelineMilestones()
-      .then((rows) => {
-        if (active && Array.isArray(rows)) {
-          setCmsMilestones(rows)
+    Promise.allSettled([fetchTimelineMilestones(), fetchHiddenKeySet('timeline')])
+      .then(([milestonesRes, hiddenRes]) => {
+        if (!active) return
+        if (milestonesRes.status === 'fulfilled' && Array.isArray(milestonesRes.value)) {
+          setCmsMilestones(milestonesRes.value)
         }
-      })
-      .catch(() => {
-        // Keep built-in timeline milestones visible if CMS endpoint is unavailable
+        if (hiddenRes.status === 'fulfilled') {
+          setHiddenTimelineKeys(hiddenRes.value)
+        }
       })
 
     return () => {
@@ -31,13 +33,15 @@ export default function Timeline() {
   const milestones = useMemo(() => {
     const byYear = new Map()
     for (const item of builtInMilestones) {
-      byYear.set(String(item.year), { ...item, isBuiltIn: true })
+      if (!hiddenTimelineKeys.has(String(item.year))) {
+        byYear.set(String(item.year), { ...item, isBuiltIn: true })
+      }
     }
     for (const item of cmsMilestones) {
       byYear.set(String(item.year), { ...item, isCms: true })
     }
     return Array.from(byYear.values()).sort((a, b) => Number(a.year) - Number(b.year))
-  }, [cmsMilestones])
+  }, [cmsMilestones, hiddenTimelineKeys])
 
   const activeHoveredIndex =
     hoveredIndex !== null && hoveredIndex < milestones.length ? hoveredIndex : null

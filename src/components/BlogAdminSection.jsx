@@ -1,4 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
+import blogPostsData from '../data/blogPostsFull.json';
+import BuiltInCmsSection from './BuiltInCmsSection';
+import InlineDeleteButton from './InlineDeleteButton';
 import {
   createBlogPost,
   deleteBlogPost,
@@ -439,7 +442,7 @@ export default function BlogAdminSection({ onStatusChange }) {
                 CMS Published Blogs ({cmsPosts.length})
               </h3>
               <p className="text-[13px] text-muted mt-0.5">
-                Only CMS-managed posts are listed here; your built-in 59 articles remain intact.
+                CMS-managed posts appear here; manage default articles in Built-in Blog Articles below.
               </p>
             </div>
             <a href="#blogs" className="text-[12px] font-semibold text-accent hover:underline">
@@ -497,14 +500,10 @@ export default function BlogAdminSection({ onStatusChange }) {
                       >
                         Edit
                       </button>
-                      <button
-                        type="button"
-                        disabled={deletingId === post.dbId}
-                        onClick={() => handleDelete(post)}
-                        className="px-3.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-[11px] font-semibold uppercase tracking-wider cursor-pointer disabled:opacity-50"
-                      >
-                        {deletingId === post.dbId ? 'Deleting...' : 'Delete'}
-                      </button>
+                      <InlineDeleteButton
+                        busy={deletingId === post.dbId}
+                        onConfirm={() => handleDelete(post)}
+                      />
                     </div>
                   </div>
                 </div>
@@ -513,6 +512,20 @@ export default function BlogAdminSection({ onStatusChange }) {
           )}
         </div>
       </div>
+
+      <BuiltInCmsSection
+        module="blogs"
+        onStatusChange={onStatusChange}
+        title="Built-in Blog Articles"
+        subtitle="Filter default articles, remove any outdated post from #blogs, or restore deleted ones anytime."
+        items={blogPostsData.map((post) => ({
+          itemKey: String(post.slug),
+          title: post.title,
+          badge: post.category || 'Built-in Article',
+          meta: post.date || post.slug,
+          image: post.featured_image,
+        }))}
+      />
     </div>
   );
 }

@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { builtInAwards } from '../data/awardsData';
+import BuiltInCmsSection from './BuiltInCmsSection';
 import InlineDeleteButton from './InlineDeleteButton';
 import {
   createAward,
@@ -272,7 +274,7 @@ export default function AwardsAdminSection({ onStatusChange }) {
             <p className="text-[14px] text-muted py-10 text-center">Loading awards...</p>
           ) : awards.length === 0 ? (
             <p className="text-[14px] text-muted py-10 text-center">
-              No CMS awards added yet. Built-in awards remain visible on the website.
+              No CMS awards added yet. Manage default awards below.
             </p>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -313,6 +315,20 @@ export default function AwardsAdminSection({ onStatusChange }) {
           )}
         </div>
       </div>
+
+      <BuiltInCmsSection
+        module="awards"
+        onStatusChange={onStatusChange}
+        title="Built-in Awards & Recognitions"
+        subtitle="Default awards displayed on #awards. Delete any award to remove it from the website; restore anytime."
+        items={builtInAwards.map((award) => ({
+          itemKey: String(award.id),
+          title: award.title,
+          badge: award.year,
+          meta: `${award.recipient} · ${award.organization}`,
+          image: award.image,
+        }))}
+      />
     </div>
   );
 }

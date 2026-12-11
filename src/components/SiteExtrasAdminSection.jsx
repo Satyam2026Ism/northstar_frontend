@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { builtInFaqs } from '../data/faqsData';
+import BuiltInCmsSection from './BuiltInCmsSection';
 import InlineDeleteButton from './InlineDeleteButton';
 import {
   createFaq,
@@ -442,6 +444,19 @@ export default function SiteExtrasAdminSection({ onStatusChange }) {
           )}
         </div>
       </div>
+
+      <BuiltInCmsSection
+        module="faqs"
+        onStatusChange={onStatusChange}
+        title="Built-in Company FAQs"
+        subtitle="Default questions on About Company → FAQs. Delete outdated questions from the website; restore anytime."
+        items={builtInFaqs.map((faq) => ({
+          itemKey: String(faq.id),
+          title: faq.q,
+          badge: 'FAQ',
+          meta: faq.a,
+        }))}
+      />
     </div>
   );
 }

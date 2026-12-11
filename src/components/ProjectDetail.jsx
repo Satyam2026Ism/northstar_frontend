@@ -5,7 +5,7 @@ import { siteConfig } from '../siteConfig';
 import AmenitiesOptionD from './AmenitiesOptionD';
 import ExploreExperience from './ExploreExperience';
 import { submitZohoLead } from '../config/zohoLead';
-import { fetchProjectProgressPhotos } from '../config/galleryApi';
+import { fetchHiddenKeySet, fetchProjectProgressPhotos } from '../config/galleryApi';
 
 const PROJECT_FORM_HEADING_RULES = [
   { pattern: /plot/i, heading: 'Find Your Plot' },
@@ -47,6 +47,7 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
       return { projectKey: project.id, tab: baseTab, slide: nextSlide };
     });
   const [cmsProgressPhotos, setCmsProgressPhotos] = useState([]);
+  const [hiddenProgressKeys, setHiddenProgressKeys] = useState(() => new Set());
   const [activeSection, setActiveSection] = useState('overview');
 
   // Form State
@@ -110,18 +111,21 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
     }
   }, [projectId]);
 
-  // Fetch CMS progress photos on project change and scroll to top
+  // Fetch CMS progress photos and hidden built-in progress keys on project change
   useEffect(() => {
     let active = true;
     window.scrollTo({ top: 0, behavior: 'instant' });
 
-    fetchProjectProgressPhotos(project.id)
-      .then((photos) => {
-        if (active) setCmsProgressPhotos(photos || []);
-      })
-      .catch(() => {
-        if (active) setCmsProgressPhotos([]);
-      });
+    Promise.allSettled([
+      fetchProjectProgressPhotos(project.id),
+      fetchHiddenKeySet('progress'),
+    ]).then(([photosRes, hiddenRes]) => {
+      if (!active) return;
+      setCmsProgressPhotos(photosRes.status === 'fulfilled' ? photosRes.value || [] : []);
+      setHiddenProgressKeys(
+        hiddenRes.status === 'fulfilled' ? hiddenRes.value : new Set(),
+      );
+    });
 
     return () => {
       active = false;
@@ -395,11 +399,11 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
 
             {/* Project Brand Logo / Monogram */}
             {project.logo ? (
-              <div className="mb-6 flex justify-center">
+              <div className="mb-6 sm:mb-8 flex justify-center">
                 <img 
                   src={project.logo} 
                   alt={project.name} 
-                  className="h-16 sm:h-20 max-w-[220px] object-contain"
+                  className="h-24 sm:h-32 lg:h-36 w-auto max-w-[300px] sm:max-w-[400px] object-contain contrast-[1.08] saturate-[1.08] drop-shadow-[0_2px_8px_rgba(7,41,74,0.12)]"
                 />
               </div>
             ) : (
@@ -612,18 +616,38 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
         const baseProgress = project.constructionProgress;
         if (!baseProgress && mappedCmsPhotos.length === 0) return null;
 
+        const visibleBuiltInPhotos = (baseProgress?.photos || []).filter(
+          (item) => !hiddenProgressKeys.has(`${project.id}::${item.id}`),
+        );
+        const combinedPhotos = [...mappedCmsPhotos, ...visibleBuiltInPhotos];
+        const combinedVideos = baseProgress?.videos || [];
+        if (combinedPhotos.length === 0 && combinedVideos.length === 0) return null;
+
+        const rawTabs = baseProgress?.mediaTabs || ['Photos'];
+        const mediaTabs = rawTabs.filter((tab) =>
+          tab === 'Videos' ? combinedVideos.length > 0 : combinedPhotos.length > 0,
+        );
+        const resolvedTabs = mediaTabs.length
+          ? mediaTabs
+          : combinedPhotos.length > 0
+            ? ['Photos']
+            : ['Videos'];
+        const effectiveProgressTab = resolvedTabs.includes(activeProgressTab)
+          ? activeProgressTab
+          : resolvedTabs[0];
+
         const constructionSection = {
           eyebrow: baseProgress?.eyebrow || 'Construction Progress',
           title: baseProgress?.title || `Watch ${project.name} Take Shape`,
           subtitle:
             baseProgress?.subtitle ||
             `Follow the latest construction updates and site photographs from ${project.name}.`,
-          mediaTabs: baseProgress?.mediaTabs || ['Photos'],
-          photos: [...mappedCmsPhotos, ...(baseProgress?.photos || [])],
-          videos: baseProgress?.videos || [],
+          mediaTabs: resolvedTabs,
+          photos: combinedPhotos,
+          videos: combinedVideos,
         };
         const activeItems =
-          activeProgressTab === 'Videos' ? constructionSection.videos : constructionSection.photos;
+          effectiveProgressTab === 'Videos' ? constructionSection.videos : constructionSection.photos;
         const safeSlideIndex = activeItems.length
           ? Math.min(currentProgressSlide, activeItems.length - 1)
           : 0;
@@ -657,7 +681,7 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
                       setCurrentProgressSlide(0);
                     }}
                     className={`px-6 py-2 rounded-lg text-[12px] tracking-[0.16em] uppercase font-body font-medium transition-all duration-300 cursor-pointer ${
-                      activeProgressTab === tab
+                      effectiveProgressTab === tab
                         ? 'bg-accent text-white font-semibold shadow-sm'
                         : 'text-muted hover:text-ink'
                     }`}
@@ -713,7 +737,7 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
                   {/* Left Section: Featured Large Active Viewer */}
                   <div className="lg:col-span-7 xl:col-span-8 flex flex-col">
                     <div className="relative rounded-2xl overflow-hidden shadow-lg border border-line bg-[#041628]">
-                      {activeProgressTab === 'Photos' ? (
+                      {effectiveProgressTab === 'Photos' ? (
                         <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full">
                           <img
                             src={activeItem.image}
@@ -782,10 +806,10 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
                   <div className="lg:col-span-5 xl:col-span-4 flex flex-col rounded-2xl bg-white border border-line shadow-sm p-4 sm:p-5">
                     <div className="flex items-center justify-between mb-4 pb-3 border-b border-line">
                       <span className="text-[12px] tracking-[0.16em] uppercase font-semibold text-ink font-nav">
-                        {activeProgressTab === 'Photos' ? 'All Photos' : 'All Videos'}
+                        {effectiveProgressTab === 'Photos' ? 'All Photos' : 'All Videos'}
                       </span>
                       <span className="text-[12px] font-mono text-muted">
-                        {items.length} {activeProgressTab === 'Photos' ? 'Photos' : 'Videos'}
+                        {items.length} {effectiveProgressTab === 'Photos' ? 'Photos' : 'Videos'}
                       </span>
                     </div>
 
@@ -812,7 +836,7 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
                                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                               />
                             )}
-                            {activeProgressTab === 'Videos' && (
+                            {effectiveProgressTab === 'Videos' && (
                               <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
                                 <div className="w-9 h-9 rounded-full bg-white/90 text-accent flex items-center justify-center shadow-lg">
                                   <svg className="w-4 h-4 fill-current ml-0.5" viewBox="0 0 24 24">

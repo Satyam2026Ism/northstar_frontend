@@ -1,80 +1,13 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { fetchAwards } from '../config/galleryApi';
+import { fetchAwards, fetchHiddenKeySet } from '../config/galleryApi';
 import { useModalLock } from '../utils/useModalLock';
-
-// Award Images from src/assets/awards
-import youngAchieverImg from '../assets/awards/young-achiever-award.jpg';
-import timesDistrict1Img from '../assets/awards/times-realty-icons-district1.jpg';
-import timesHillsideImg from '../assets/awards/times-realty-icons-hillside.jpeg';
-import hmtvImg from '../assets/awards/hmtv.jpeg';
-import bestDesignAptImg from '../assets/awards/best-design-apartment.jpg';
-import upcomingVillaImg from '../assets/awards/upcomingultra-luxuryvilla.jpeg';
-import emergingDevImg from '../assets/awards/emerging-developer.jpg';
-
-// Exact awards content verbatim
-const awardsData = [
-  {
-    id: 1,
-    year: '2017',
-    title: 'Young Achiever Award',
-    recipient: 'Mr. Uttam Reddy',
-    organization: 'Times Realty Icons 2018',
-    image: youngAchieverImg,
-  },
-  {
-    id: 2,
-    year: '2017',
-    title: 'Prestigious Award at Times Realty Icons',
-    recipient: 'Northstar Homes, District 1',
-    organization: 'Times Realty Icons',
-    image: timesDistrict1Img,
-  },
-  {
-    id: 3,
-    year: '2017',
-    title: 'Prestigious Award at Times Realty Icons',
-    recipient: 'Northstar Homes Hillside',
-    organization: 'Times Realty Icons',
-    image: timesHillsideImg,
-  },
-  {
-    id: 4,
-    year: '2017',
-    title: 'Best Award in Real Estate Category',
-    recipient: 'Northstar Homes',
-    organization: 'HMTV Business Excellence Awards',
-    image: hmtvImg,
-  },
-  {
-    id: 5,
-    year: '2016',
-    title: 'Best Design Apartment Project of the Year',
-    recipient: 'Northstar Homes, District 1',
-    organization: 'Project Recognition',
-    image: bestDesignAptImg,
-  },
-  {
-    id: 6,
-    year: '2016',
-    title: 'Upcoming Ultra Luxury Villa Project of the Year',
-    recipient: 'Northstar Homes, Hillside',
-    organization: 'Project Recognition',
-    image: upcomingVillaImg,
-  },
-  {
-    id: 7,
-    year: '2015',
-    title: 'Emerging Developers of the Year – Northstar Homes',
-    recipient: 'Silicon India',
-    organization: 'Silicon India',
-    image: emergingDevImg,
-  },
-];
+import { builtInAwards } from '../data/awardsData';
 
 export default function Awards() {
   const [selectedAward, setSelectedAward] = useState(null);
   const [cmsAwards, setCmsAwards] = useState([]);
+  const [hiddenAwardKeys, setHiddenAwardKeys] = useState(() => new Set());
   useModalLock(Boolean(selectedAward), () => setSelectedAward(null));
 
   useEffect(() => {
@@ -83,12 +16,11 @@ export default function Awards() {
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
 
-    fetchAwards()
-      .then((rows) => {
-        if (active) setCmsAwards(rows || []);
-      })
-      .catch(() => {
-        if (active) setCmsAwards([]);
+    Promise.allSettled([fetchAwards(), fetchHiddenKeySet('awards')])
+      .then(([awardsRes, hiddenRes]) => {
+        if (!active) return;
+        setCmsAwards(awardsRes.status === 'fulfilled' ? awardsRes.value || [] : []);
+        setHiddenAwardKeys(hiddenRes.status === 'fulfilled' ? hiddenRes.value : new Set());
       });
 
     return () => {
@@ -96,7 +28,13 @@ export default function Awards() {
     };
   }, []);
 
-  const allAwards = useMemo(() => [...cmsAwards, ...awardsData], [cmsAwards]);
+  const allAwards = useMemo(
+    () => [
+      ...cmsAwards,
+      ...builtInAwards.filter((item) => !hiddenAwardKeys.has(String(item.id))),
+    ],
+    [cmsAwards, hiddenAwardKeys]
+  );
 
   return (
     <main className="min-h-screen bg-[#FFFFFF] text-[#1A1A1A] pt-28 sm:pt-36 pb-28">

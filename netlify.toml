@@ -16,6 +16,13 @@
   directory = "netlify/functions"
   node_bundler = "esbuild"
 
+# Proxy /gallery-api/* to Render backend so forms and CMS work even if VITE_GALLERY_API_URL is unset
+[[redirects]]
+  from = "/gallery-api/*"
+  to = "https://northstar-backend-esq4.onrender.com/:splat"
+  status = 200
+  force = true
+
 # SPA Fallback Routing
 # This rule ensures that if you add React Router later, refreshing a page won't result in a 404.
 [[redirects]]

@@ -1,5 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import logoImg from '../assets/Northstar-logo_webp_file-removebg-preview.webp';
+import { galleryMedia } from '../data/galleryData';
+import BuiltInCmsSection from './BuiltInCmsSection';
+import InlineDeleteButton from './InlineDeleteButton';
 import TimelineAdminSection from './TimelineAdminSection';
 import BlogAdminSection from './BlogAdminSection';
 import ProjectProgressAdminSection from './ProjectProgressAdminSection';
@@ -616,15 +619,18 @@ export default function GalleryAdmin() {
                           {cat.item_count}
                         </span>
                       </div>
-                      <button
-                        type="button"
-                        disabled={cat.item_count > 0}
-                        onClick={() => handleDeleteCategory(cat)}
-                        title={cat.item_count > 0 ? 'Remove images in this category first' : `Delete ${cat.name}`}
-                        className="text-[11px] uppercase tracking-wider font-semibold text-red-600 hover:text-red-800 disabled:text-muted/40 disabled:cursor-not-allowed cursor-pointer"
-                      >
-                        Delete
-                      </button>
+                      {cat.item_count > 0 ? (
+                        <span
+                          title="Remove images in this category first"
+                          className="text-[11px] uppercase tracking-wider font-semibold text-muted/40 cursor-not-allowed"
+                        >
+                          Delete
+                        </span>
+                      ) : (
+                        <InlineDeleteButton
+                          onConfirm={() => handleDeleteCategory(cat)}
+                        />
+                      )}
                     </div>
                   ))}
                 </div>
@@ -639,7 +645,7 @@ export default function GalleryAdmin() {
                     Uploaded CMS Images ({filteredItems.length})
                   </h3>
                   <p className="text-[13px] text-muted mt-0.5">
-                    Only CMS-uploaded images are listed here; the 24 built-in gallery items remain intact on the site.
+                    CMS-uploaded images are listed here. Use Built-in Gallery Media below to remove or restore default items.
                   </p>
                 </div>
 
@@ -688,20 +694,30 @@ export default function GalleryAdmin() {
                             {item.title || 'Untitled Image'}
                           </p>
                         </div>
-                        <button
-                          type="button"
-                          disabled={deletingItemId === item.dbId}
-                          onClick={() => handleDeleteItem(item)}
-                          className="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-[11px] font-semibold uppercase tracking-wider shrink-0 cursor-pointer disabled:opacity-50"
-                        >
-                          {deletingItemId === item.dbId ? '...' : 'Delete'}
-                        </button>
+                        <InlineDeleteButton
+                          busy={deletingItemId === item.dbId}
+                          onConfirm={() => handleDeleteItem(item)}
+                        />
                       </div>
                     </div>
                   ))}
                 </div>
               )}
             </section>
+
+            <BuiltInCmsSection
+              module="gallery"
+              onStatusChange={setStatusBanner}
+              title="Built-in Gallery Media"
+              subtitle="Default gallery photos & video shown on #gallery. Delete hides an item from the website; restore anytime."
+              items={galleryMedia.map((item) => ({
+                itemKey: String(item.id),
+                title: item.title || 'Gallery Media',
+                badge: item.category,
+                meta: item.type === 'video' ? 'Built-in Video' : 'Built-in Photo',
+                image: item.type === 'image' ? item.src : undefined,
+              }))}
+            />
             </div>
             )}
           </div>

@@ -123,3 +123,23 @@ export const companyTestimonials = [
   { type: 'video', id: 'dUbepaBZnqw', name: 'Allura Villas Showcase', project: 'Allura', caption: 'Watch Testimonial', spanClass: 'lg:col-span-2 aspect-[16/9] lg:aspect-[2/1]' },
   { type: 'video', id: 'bKjdmNlv8q4', name: 'Mr. Kamalkanth Sukla', project: 'Airport Boulevard', caption: 'Watch Testimonial', spanClass: 'lg:col-span-2 aspect-[16/9] lg:aspect-[2/1]' },
 ];
+
+export function getBuiltInTestimonialKey(item) {
+  if (!item) return '';
+  if (item.type === 'video') {
+    return `video:${item.id}`;
+  }
+  return `quote:${item.name || ''}:${item.project || ''}`;
+}
+
+export const builtInAllTestimonials = (() => {
+  const seen = new Set();
+  const list = [];
+  for (const item of [...homeTestimonials, ...companyTestimonials]) {
+    const key = getBuiltInTestimonialKey(item);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    list.push({ ...item, builtInKey: key });
+  }
+  return list;
+})();

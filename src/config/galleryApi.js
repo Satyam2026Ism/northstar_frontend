@@ -31,7 +31,7 @@ export function isGalleryApiConfigured() {
 }
 
 /**
- * Posts a form payload (FormData or JSON) to a backend PHP endpoint and returns parsed JSON.
+ * Posts a form payload (FormData or JSON) to the backend endpoint and returns parsed JSON.
  */
 export async function submitApiForm(
   path,
@@ -40,7 +40,7 @@ export async function submitApiForm(
 ) {
   if (!GALLERY_API_URL) {
     throw new Error(
-      'API endpoint is not configured. Set VITE_GALLERY_API_URL in .env.local or build for GoDaddy hosting.'
+      'API endpoint is not configured. Set VITE_GALLERY_API_URL in .env.local or your deployment environment.'
     );
   }
 
@@ -60,7 +60,8 @@ export async function submitApiForm(
   if (!response.ok) {
     if (response.status === 404) {
       throw new Error(
-        'Submission endpoint was not found on the server. Ensure the latest api/index.php is uploaded to gallery-api/.'
+        result?.error ||
+          `Submission endpoint was not found at ${GALLERY_API_URL}${normalizedPath}. Verify VITE_GALLERY_API_URL or your backend route.`
       );
     }
     throw new Error(result?.error || fallbackError);
@@ -445,4 +446,27 @@ export async function updateFaq(dbId, payload, token = getStoredAdminToken()) {
 
 export async function deleteFaq(dbId, token = getStoredAdminToken()) {
   return deleteCmsResource('/faqs', dbId, token);
+}
+
+export async function fetchHiddenCmsItems(module = '') {
+  const suffix = module ? `?module=${encodeURIComponent(module)}` : '';
+  const data = await apiRequest(`/hidden-items${suffix}`);
+  return data?.items || [];
+}
+
+export async function fetchHiddenKeySet(module) {
+  try {
+    const items = await fetchHiddenCmsItems(module);
+    return new Set(items.map((item) => String(item.itemKey)));
+  } catch {
+    return new Set();
+  }
+}
+
+export async function hideBuiltInCmsItem(module, itemKey, token = getStoredAdminToken()) {
+  return createCmsResource('/hidden-items', { module, itemKey: String(itemKey) }, null, 'item', token);
+}
+
+export async function restoreBuiltInCmsItem(dbId, token = getStoredAdminToken()) {
+  return deleteCmsResource('/hidden-items', dbId, token);
 }

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import BuiltInCmsSection from './BuiltInCmsSection';
 import InlineDeleteButton from './InlineDeleteButton';
 import { projectsData } from '../data/projectsData';
 import {
@@ -18,6 +19,18 @@ const PROJECT_OPTIONS = Object.values(projectsData)
   .sort((a, b) => a.name.localeCompare(b.name));
 
 const PROJECT_NAME_MAP = Object.fromEntries(PROJECT_OPTIONS.map((p) => [p.id, p.name]));
+
+const BUILT_IN_PROGRESS_ITEMS = PROJECT_OPTIONS.flatMap((opt) => {
+  const proj = projectsData[opt.id];
+  return (proj?.constructionProgress?.photos || []).map((photo) => ({
+    projectId: proj.id,
+    itemKey: `${proj.id}::${photo.id}`,
+    title: photo.title || photo.stage || `${proj.name} Progress Photo`,
+    badge: proj.name,
+    meta: photo.stage || photo.desc || '',
+    image: photo.image,
+  }));
+});
 
 const INITIAL_FORM = {
   projectId: PROJECT_OPTIONS[0]?.id || 'sanctuary',
@@ -334,6 +347,18 @@ export default function ProjectProgressAdminSection({ onStatusChange }) {
           )}
         </div>
       </div>
+
+      <BuiltInCmsSection
+        module="progress"
+        onStatusChange={onStatusChange}
+        title="Built-in Construction Progress Photos"
+        subtitle="Default progress photos inside project pages (filtered by the dropdown above). Delete or restore anytime."
+        items={
+          filterProjectId === 'all'
+            ? BUILT_IN_PROGRESS_ITEMS
+            : BUILT_IN_PROGRESS_ITEMS.filter((item) => item.projectId === filterProjectId)
+        }
+      />
     </div>
   );
 }

@@ -1,28 +1,30 @@
 import { useState, useEffect, useMemo } from 'react';
 import builtInBlogPosts from '../data/blogPostsFull.json';
-import { fetchBlogPosts, isGalleryApiConfigured } from '../config/galleryApi';
+import { fetchBlogPosts, fetchHiddenKeySet, isGalleryApiConfigured } from '../config/galleryApi';
 
 /**
  * Loads CMS-published blog posts and merges them ahead of the built-in archive,
- * overriding any matching slug if edited through the CMS.
+ * overriding any matching slug if edited through the CMS and excluding hidden built-in posts.
  */
 export function useBlogPosts() {
   const configured = isGalleryApiConfigured();
   const [cmsPosts, setCmsPosts] = useState([]);
+  const [hiddenBlogKeys, setHiddenBlogKeys] = useState(() => new Set());
   const [loadingCms, setLoadingCms] = useState(configured);
 
   useEffect(() => {
     if (!configured) return undefined;
     let active = true;
 
-    fetchBlogPosts()
-      .then((rows) => {
-        if (active && Array.isArray(rows)) {
-          setCmsPosts(rows);
+    Promise.allSettled([fetchBlogPosts(), fetchHiddenKeySet('blogs')])
+      .then(([postsRes, hiddenRes]) => {
+        if (!active) return;
+        if (postsRes.status === 'fulfilled' && Array.isArray(postsRes.value)) {
+          setCmsPosts(postsRes.value);
         }
-      })
-      .catch(() => {
-        // Keep built-in blog archive visible if CMS endpoint is unavailable
+        if (hiddenRes.status === 'fulfilled') {
+          setHiddenBlogKeys(hiddenRes.value);
+        }
       })
       .finally(() => {
         if (active) setLoadingCms(false);
@@ -43,12 +45,12 @@ export function useBlogPosts() {
       bySlug.set(post.slug, { ...post, isCms: true });
     }
     for (const post of builtInBlogPosts) {
-      if (!bySlug.has(post.slug)) {
+      if (!bySlug.has(post.slug) && !hiddenBlogKeys.has(String(post.slug))) {
         bySlug.set(post.slug, post);
       }
     }
     return Array.from(bySlug.values());
-  }, [cmsPosts]);
+  }, [cmsPosts, hiddenBlogKeys]);
 
   return { posts, cmsPosts, loadingCms };
 }

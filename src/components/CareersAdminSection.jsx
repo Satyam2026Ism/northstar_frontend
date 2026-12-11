@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
+import BuiltInCmsSection from './BuiltInCmsSection';
 import InlineDeleteButton from './InlineDeleteButton';
 import {
   CAREER_DEPARTMENT_OPTIONS,
   CAREER_EMPLOYMENT_TYPES,
   CAREER_EXPERIENCE_OPTIONS,
+  builtInOpenings,
 } from '../data/careersData';
 import {
   createCareerOpening,
@@ -310,7 +312,7 @@ export default function CareersAdminSection({ onStatusChange }) {
             <p className="text-[14px] text-muted py-10 text-center">Loading career openings...</p>
           ) : openings.length === 0 ? (
             <p className="text-[14px] text-muted py-10 text-center">
-              No CMS job openings created yet. Built-in default roles remain live on the website.
+              No CMS job openings created yet. Default openings can be deleted or restored below.
             </p>
           ) : (
             <div className="space-y-3">
@@ -369,6 +371,19 @@ export default function CareersAdminSection({ onStatusChange }) {
           )}
         </div>
       </div>
+
+      <BuiltInCmsSection
+        module="careers"
+        onStatusChange={onStatusChange}
+        title="Built-in Career Openings"
+        subtitle="Default job openings live on #careers. Delete any closed position to remove it from the website; restore anytime."
+        items={builtInOpenings.map((job) => ({
+          itemKey: String(job.id),
+          title: job.title,
+          badge: job.dept,
+          meta: `${job.location} · ${job.experience} · ${job.type}`,
+        }))}
+      />
     </div>
   );
 }

@@ -1,101 +1,13 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { fetchCareerOpenings, submitApiForm } from '../config/galleryApi';
-import { CAREER_DEPARTMENT_OPTIONS, CAREER_EXPERIENCE_OPTIONS } from '../data/careersData';
+import { fetchCareerOpenings, fetchHiddenKeySet, submitApiForm } from '../config/galleryApi';
+import {
+  builtInOpenings,
+  CAREER_DEPARTMENT_OPTIONS,
+  CAREER_EXPERIENCE_OPTIONS,
+} from '../data/careersData';
 
-// Openings list across Northstar departments
-const openingsData = [
-  {
-    id: 'eng-01',
-    title: 'Senior Project Engineer (Civil)',
-    dept: 'Engineering',
-    location: 'Project Sites, Hyderabad',
-    experience: '5–10 Years',
-    type: 'Full-Time',
-    description: 'Lead on-site construction execution, quality inspections, and contractor coordination for luxury plotted and villa developments.'
-  },
-  {
-    id: 'des-01',
-    title: 'Architectural Design Manager',
-    dept: 'Design',
-    location: 'Corporate Office, Hyderabad',
-    experience: '5–8 Years',
-    type: 'Full-Time',
-    description: 'Coordinate master planning, villa floor plan customization, landscape integration, and statutory architectural deliverables.'
-  },
-  {
-    id: 'qs-01',
-    title: 'Quantity Surveying & Billing Lead',
-    dept: 'QS',
-    location: 'Corporate Office, Hyderabad',
-    experience: '4–7 Years',
-    type: 'Full-Time',
-    description: 'Manage BOQs, cost estimation, contract billing, variation analysis, and site measurement verifications.'
-  },
-  {
-    id: 'proc-01',
-    title: 'Procurement & Contracts Specialist',
-    dept: 'Procurement',
-    location: 'Corporate Office, Hyderabad',
-    experience: '3–6 Years',
-    type: 'Full-Time',
-    description: 'Source premium construction materials, negotiate vendor contracts, and ensure on-time delivery across active sites.'
-  },
-  {
-    id: 'sal-01',
-    title: 'Senior Sales Manager — Luxury Communities',
-    dept: 'Sales',
-    location: 'Experience Centers, Hyderabad',
-    experience: '5–10 Years',
-    type: 'Full-Time',
-    description: 'Manage high-net-worth client relationships, master plan walkthroughs, and end-to-end sales transactions.'
-  },
-  {
-    id: 'crm-01',
-    title: 'Customer Relations & Handover Executive',
-    dept: 'CRM',
-    location: 'Corporate Office, Hyderabad',
-    experience: '2–5 Years',
-    type: 'Full-Time',
-    description: 'Guide home owners through construction milestones, documentation, payment schedules, and final key handovers.'
-  },
-  {
-    id: 'mkt-01',
-    title: 'Brand Marketing & Digital Growth Lead',
-    dept: 'Marketing',
-    location: 'Corporate Office, Hyderabad',
-    experience: '3–6 Years',
-    type: 'Full-Time',
-    description: 'Drive high-impact brand campaigns, digital lead generation, PR, and experiential marketing activations.'
-  },
-  {
-    id: 'leg-01',
-    title: 'Legal & Statutory Liaisoning Officer',
-    dept: 'Legal & Liaisoning',
-    location: 'Corporate Office, Hyderabad',
-    experience: '4–8 Years',
-    type: 'Full-Time',
-    description: 'Manage RERA compliances, title due diligence, HMDA / DTCP approvals, and registration procedures.'
-  },
-  {
-    id: 'acc-01',
-    title: 'Accounts & Financial Controller',
-    dept: 'Accounts & Finance',
-    location: 'Corporate Office, Hyderabad',
-    experience: '5–10 Years',
-    type: 'Full-Time',
-    description: 'Oversee corporate finance, project cash flows, statutory audits, tax planning, and banking liaison.'
-  },
-  {
-    id: 'hr-01',
-    title: 'HR & Talent Acquisition Executive',
-    dept: 'Admin/HR',
-    location: 'Corporate Office, Hyderabad',
-    experience: '2–5 Years',
-    type: 'Full-Time',
-    description: 'Manage recruitment lifecycles across engineering and corporate functions, employee engagement, and office administration.'
-  }
-];
+// Built-in openings imported from ../data/careersData
 
 const departmentOptions = CAREER_DEPARTMENT_OPTIONS;
 
@@ -124,6 +36,7 @@ function FormSectionHeader({ number, title }) {
 export default function Careers() {
   const [activeDeptFilter, setActiveDeptFilter] = useState('All');
   const [cmsOpenings, setCmsOpenings] = useState([]);
+  const [hiddenCareerKeys, setHiddenCareerKeys] = useState(() => new Set());
   const [selectedFile, setSelectedFile] = useState(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -134,12 +47,11 @@ export default function Careers() {
   useEffect(() => {
     let active = true;
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-    fetchCareerOpenings(true)
-      .then((rows) => {
-        if (active) setCmsOpenings(rows || []);
-      })
-      .catch(() => {
-        if (active) setCmsOpenings([]);
+    Promise.allSettled([fetchCareerOpenings(true), fetchHiddenKeySet('careers')])
+      .then(([openingsRes, hiddenRes]) => {
+        if (!active) return;
+        setCmsOpenings(openingsRes.status === 'fulfilled' ? openingsRes.value || [] : []);
+        setHiddenCareerKeys(hiddenRes.status === 'fulfilled' ? hiddenRes.value : new Set());
       });
     return () => {
       active = false;
@@ -164,8 +76,11 @@ export default function Careers() {
   });
 
   const mergedOpenings = useMemo(
-    () => [...cmsOpenings, ...openingsData],
-    [cmsOpenings]
+    () => [
+      ...cmsOpenings,
+      ...builtInOpenings.filter((item) => !hiddenCareerKeys.has(String(item.id))),
+    ],
+    [cmsOpenings, hiddenCareerKeys]
   );
 
   const visibleDepartments = useMemo(
