@@ -297,7 +297,7 @@ export default function Footer() {
                 Arrange a walkthrough of our plots, villas, and masterplans.
               </p>
               <a 
-                href="https://wa.me/918657553355?text=Hello%20Northstar%20Homes%2C%20I%20would%20like%20to%20schedule%20a%20site%20visit."
+                href={siteConfig.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center w-full py-2.5 px-3.5 rounded-xl text-[11.5px] sm:text-[12px] font-semibold tracking-[0.12em] uppercase whitespace-nowrap transition-all shadow-sm bg-[#0B6FB5] text-white hover:bg-white hover:text-[#07294A]"

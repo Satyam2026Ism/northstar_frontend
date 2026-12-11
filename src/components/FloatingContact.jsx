@@ -1,9 +1,11 @@
+import { siteConfig } from '../siteConfig';
+
 export default function FloatingContact() {
   return (
     <div className="fixed z-50 right-6 bottom-6 flex flex-col gap-2.5">
       {/* WhatsApp Link */}
       <a
-        href="https://wa.me/918657553355"
+        href={siteConfig.whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat on WhatsApp"

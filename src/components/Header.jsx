@@ -850,7 +850,7 @@ export default function Header() {
                 support@northstarhomes.in
               </a>
               <a 
-                href="https://wa.me/918657553355?text=Hello%20Northstar%20Homes%2C%20I%20would%20like%20to%20schedule%20a%20site%20visit." 
+                href={siteConfig.whatsappUrl} 
                 target="_blank" 
                 rel="noopener noreferrer" 
                 onClick={() => setIsMobileMenuOpen(false)} 
@@ -864,7 +864,7 @@ export default function Header() {
           {/* Right: Action CTA (Phone removed from here as it now lives in the super navbar) */}
           <div className="hidden min-[960px]:flex items-center justify-end min-w-[150px] lg:min-w-[200px]">
             <a 
-              href="https://wa.me/918657553355?text=Hello%20Northstar%20Homes%2C%20I%20would%20like%20to%20schedule%20a%20site%20visit." 
+              href={siteConfig.whatsappUrl} 
               target="_blank" 
               rel="noopener noreferrer" 
               className={`inline-flex items-center justify-center px-6 py-2.5 rounded-full text-[13px] tracking-[0.14em] uppercase font-semibold transition-all duration-300 shadow-sm cursor-pointer whitespace-nowrap ${

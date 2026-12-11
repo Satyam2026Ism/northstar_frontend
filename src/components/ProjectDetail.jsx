@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { projectsData } from '../data/projectsData';
+import { siteConfig } from '../siteConfig';
 import AmenitiesOptionD from './AmenitiesOptionD';
 import ExploreExperience from './ExploreExperience';
 import { submitZohoLead } from '../config/zohoLead';
@@ -1085,7 +1086,7 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
                 )}
 
                 <a 
-                  href="https://wa.me/918657553355" 
+                  href={siteConfig.whatsappUrl} 
                   target="_blank" 
                   rel="noopener noreferrer"
                   className="flex items-center gap-4 p-4 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors"

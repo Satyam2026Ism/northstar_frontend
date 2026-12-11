@@ -17,7 +17,7 @@ export const siteConfig = {
   // You can change these numbers and they will update everywhere they are used.
   stats: [
     { id: 'years', value: '14+', label: 'Years' },
-    { id: 'customers', value: '600+', label: 'Customers' },
+    { id: 'customers', value: '600+', label: 'Families' },
     { id: 'awards', value: '8', label: 'Awards' },
     { id: 'completed', value: '10', label: 'Completed Projects' },
     { id: 'area', value: '1.3 mn', label: 'Sq Ft Delivered' },
@@ -138,6 +138,8 @@ export const siteConfig = {
     },
   ],
   
+  whatsappUrl: 'https://api.whatsapp.com/send?phone=+917794823434&text=Hi',
+
   socials: {
     facebook: 'https://www.facebook.com/NorthstarHomesProjects',
     instagram: 'https://www.instagram.com/northstar_homes?igsh=Y3ljcG0wMGU5YTli',
