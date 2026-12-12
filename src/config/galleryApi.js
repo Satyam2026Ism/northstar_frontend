@@ -1,6 +1,13 @@
 const TOKEN_STORAGE_KEY = 'northstar_gallery_admin_token';
 export const MAX_CMS_IMAGE_BYTES = 10 * 1024 * 1024;
+export const MAX_CMS_MEDIA_BYTES = 15 * 1024 * 1024;
 const ALLOWED_CMS_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const ALLOWED_CMS_MEDIA_TYPES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'application/pdf',
+]);
 
 export function validateCmsImageFile(file) {
   if (!file) return 'Please choose an image file.';
@@ -9,6 +16,22 @@ export function validateCmsImageFile(file) {
   }
   if (file.size > MAX_CMS_IMAGE_BYTES) {
     return 'Image must be 10 MB or smaller.';
+  }
+  return '';
+}
+
+export function validateCmsMediaFile(file, { allowPdf = true } = {}) {
+  if (!file) return 'Please choose a file.';
+  const allowed = allowPdf ? ALLOWED_CMS_MEDIA_TYPES : ALLOWED_CMS_IMAGE_TYPES;
+  const maxBytes = allowPdf ? MAX_CMS_MEDIA_BYTES : MAX_CMS_IMAGE_BYTES;
+  const isPdfByExt = allowPdf && String(file.name || '').toLowerCase().endsWith('.pdf') && !file.type;
+  if (!allowed.has(file.type) && !isPdfByExt) {
+    return allowPdf
+      ? 'Only JPG, PNG, WEBP images or PDF files are allowed.'
+      : 'Only JPG, PNG, and WEBP image files are allowed.';
+  }
+  if (file.size > maxBytes) {
+    return allowPdf ? 'File must be 15 MB or smaller.' : 'Image must be 10 MB or smaller.';
   }
   return '';
 }
@@ -469,4 +492,49 @@ export async function hideBuiltInCmsItem(module, itemKey, token = getStoredAdmin
 
 export async function restoreBuiltInCmsItem(dbId, token = getStoredAdminToken()) {
   return deleteCmsResource('/hidden-items', dbId, token);
+}
+
+function normalizeProjectMediaFields(payload) {
+  return {
+    projectId: payload.projectId ?? '',
+    section: payload.section ?? '',
+    title: payload.title ?? '',
+    subtitle: payload.subtitle ?? '',
+    mediaUrl: payload.mediaUrl ?? '',
+    sortOrder: payload.sortOrder ?? 0,
+  };
+}
+
+export async function fetchProjectMediaItems(projectId = '', section = '') {
+  const params = new URLSearchParams();
+  if (projectId) params.set('projectId', projectId);
+  if (section) params.set('section', section);
+  const query = params.toString();
+  const data = await apiRequest(`/project-media${query ? `?${query}` : ''}`);
+  return data?.items || [];
+}
+
+export async function createProjectMediaItem(payload, token = getStoredAdminToken()) {
+  return createCmsResource(
+    '/project-media',
+    normalizeProjectMediaFields(payload),
+    payload.file || null,
+    'item',
+    token
+  );
+}
+
+export async function updateProjectMediaItem(dbId, payload, token = getStoredAdminToken()) {
+  return updateCmsResource(
+    '/project-media',
+    dbId,
+    normalizeProjectMediaFields(payload),
+    payload.file || null,
+    'item',
+    token
+  );
+}
+
+export async function deleteProjectMediaItem(dbId, token = getStoredAdminToken()) {
+  return deleteCmsResource('/project-media', dbId, token);
 }

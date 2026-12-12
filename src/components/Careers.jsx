@@ -1,11 +1,19 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { fetchCareerOpenings, fetchHiddenKeySet, submitApiForm } from '../config/galleryApi';
+import { scrollToSectionById } from '../utils/hashNavigation';
 import {
   builtInOpenings,
   CAREER_DEPARTMENT_OPTIONS,
   CAREER_EXPERIENCE_OPTIONS,
 } from '../data/careersData';
+import {
+  focusFirstInvalidField,
+  validateEmailAddress,
+  validateMobileNumber,
+  validatePersonName,
+  validateRequiredText,
+} from '../utils/formValidation';
 
 // Built-in openings imported from ../data/careersData
 
@@ -19,6 +27,30 @@ const ALLOWED_RESUME_EXTENSIONS = ['.pdf', '.doc', '.docx'];
 const FORM_LABEL_CLASS = 'block text-[11.5px] tracking-[0.16em] uppercase font-body font-semibold text-ink mb-2';
 const FORM_FIELD_CLASS =
   'w-full px-4 py-3 rounded-lg bg-[#EEF5FB]/65 border border-[#C2D8EB] text-ink placeholder:text-[#5B728A] text-[15px] font-normal focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/15 focus:bg-white transition-all';
+const FORM_FIELD_ERROR_CLASS =
+  'w-full px-4 py-3 rounded-lg bg-red-50/40 border border-red-500 text-ink placeholder:text-[#5B728A] text-[15px] font-normal focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/15 focus:bg-white transition-all';
+
+const CAREER_VALIDATORS = {
+  fullName: (val) => validatePersonName(val, 'Full name'),
+  mobileNumber: (val) => validateMobileNumber(val),
+  emailAddress: (val) => validateEmailAddress(val, { required: true }),
+  currentLocation: (val) => validateRequiredText(val, 'Current location', 2),
+  positionAppliedFor: (val) => validateRequiredText(val, 'Position applied for', 2),
+  department: (val) => (String(val ?? '').trim() ? '' : 'Department is required.'),
+  totalExperience: (val) => (String(val ?? '').trim() ? '' : 'Total experience is required.'),
+};
+
+const CAREER_VALIDATE_ORDER = [
+  'fullName',
+  'mobileNumber',
+  'emailAddress',
+  'currentLocation',
+  'positionAppliedFor',
+  'department',
+  'totalExperience',
+  'resume',
+  'consent',
+];
 
 function FormSectionHeader({ number, title }) {
   return (
@@ -41,6 +73,7 @@ export default function Careers() {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
   const formRef = useRef(null);
   const fileInputRef = useRef(null);
 
@@ -94,14 +127,35 @@ export default function Careers() {
     : mergedOpenings.filter(item => item.dept === activeDeptFilter);
 
   const handleApplyClick = (position, dept) => {
+    setIsSubmitted(false);
+    setSubmitError('');
+    setFieldErrors((prev) => ({ ...prev, positionAppliedFor: '', department: '' }));
     setFormData(prev => ({
       ...prev,
       positionAppliedFor: position,
       department: dept || prev.department
     }));
-    if (formRef.current) {
-      formRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    scrollToSectionById('apply-form');
+  };
+
+  const handleFieldChange = (fieldKey, value) => {
+    setFormData((prev) => ({ ...prev, [fieldKey]: value }));
+    if (fieldErrors[fieldKey] && CAREER_VALIDATORS[fieldKey]) {
+      setFieldErrors((prev) => ({
+        ...prev,
+        [fieldKey]: CAREER_VALIDATORS[fieldKey](value),
+      }));
     }
+    if (submitError) setSubmitError('');
+  };
+
+  const handleFieldBlur = (fieldKey) => {
+    const validator = CAREER_VALIDATORS[fieldKey];
+    if (!validator) return;
+    setFieldErrors((prev) => ({
+      ...prev,
+      [fieldKey]: validator(formData[fieldKey]),
+    }));
   };
 
   const handleFileChange = (e) => {
@@ -112,20 +166,25 @@ export default function Careers() {
       ? file.name.slice(file.name.lastIndexOf('.')).toLowerCase()
       : '';
     if (!ALLOWED_RESUME_EXTENSIONS.includes(ext)) {
-      setSubmitError('Please upload a PDF, DOC, or DOCX resume file.');
+      const msg = 'Please upload a PDF, DOC, or DOCX resume file.';
+      setSubmitError(msg);
+      setFieldErrors((prev) => ({ ...prev, resume: msg }));
       e.target.value = '';
       setSelectedFile(null);
       return;
     }
 
     if (file.size > MAX_RESUME_BYTES) {
-      setSubmitError('Resume file size must be 4 MB or less.');
+      const msg = 'Resume file size must be 4 MB or less.';
+      setSubmitError(msg);
+      setFieldErrors((prev) => ({ ...prev, resume: msg }));
       e.target.value = '';
       setSelectedFile(null);
       return;
     }
 
     setSubmitError('');
+    setFieldErrors((prev) => ({ ...prev, resume: '' }));
     setSelectedFile(file);
   };
 
@@ -133,19 +192,33 @@ export default function Careers() {
     e.preventDefault();
     setSubmitError('');
 
-    if (!formData.consent) {
-      setSubmitError('Please check the consent box to proceed with your application.');
-      return;
+    const nextErrors = {};
+    for (const [key, validator] of Object.entries(CAREER_VALIDATORS)) {
+      const err = validator(formData[key]);
+      if (err) nextErrors[key] = err;
     }
-
     if (!selectedFile) {
-      setSubmitError('Please upload your Resume / CV (PDF, DOC, or DOCX).');
+      nextErrors.resume = 'Please upload your Resume / CV (PDF, DOC, or DOCX).';
+    }
+    if (!formData.consent) {
+      nextErrors.consent = 'Please check the consent box to proceed with your application.';
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
+      setSubmitError('Please fix the highlighted fields before submitting your application.');
+      focusFirstInvalidField(
+        CAREER_VALIDATE_ORDER,
+        nextErrors,
+        (key) => (key === 'resume' ? 'resume-dropzone' : `career-${key}`),
+      );
       return;
     }
 
+    setFieldErrors({});
     const payload = new FormData();
     Object.entries(formData).forEach(([key, value]) => {
-      payload.append(key, String(value));
+      payload.append(key, typeof value === 'string' ? value.trim() : String(value));
     });
     payload.append('resume', selectedFile);
 
@@ -157,6 +230,7 @@ export default function Careers() {
         'Unable to submit your application right now. Please try again.'
       );
 
+      setFieldErrors({});
       setIsSubmitted(true);
     } catch (err) {
       setSubmitError(err?.message || 'Unable to submit your application right now. Please try again.');
@@ -202,18 +276,20 @@ export default function Careers() {
 
               {/* Action Buttons */}
               <div className="pt-2 flex flex-wrap items-center gap-4">
-                <a
-                  href="#apply-form"
-                  className="inline-flex items-center justify-center min-h-12 px-7 py-3 text-[12px] tracking-[0.16em] uppercase font-semibold bg-accent hover:bg-[#084E82] text-white rounded-lg shadow-sm transition-all duration-300"
+                <button
+                  type="button"
+                  onClick={() => scrollToSectionById('apply-form')}
+                  className="inline-flex items-center justify-center min-h-12 px-7 py-3 text-[12px] tracking-[0.16em] uppercase font-semibold bg-accent hover:bg-[#084E82] text-white rounded-lg shadow-sm transition-all duration-300 cursor-pointer"
                 >
                   Direct Application
-                </a>
-                <a
-                  href="#openings"
-                  className="inline-flex items-center justify-center min-h-12 px-7 py-3 text-[12px] tracking-[0.16em] uppercase font-semibold border border-[#B8D2E8] text-ink rounded-lg hover:border-accent hover:text-accent bg-[#EEF5FB]/80 transition-all duration-300"
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollToSectionById('openings')}
+                  className="inline-flex items-center justify-center min-h-12 px-7 py-3 text-[12px] tracking-[0.16em] uppercase font-semibold border border-[#B8D2E8] text-ink rounded-lg hover:border-accent hover:text-accent bg-[#EEF5FB]/80 transition-all duration-300 cursor-pointer"
                 >
                   Current Openings
-                </a>
+                </button>
               </div>
             </div>
           </div>
@@ -289,7 +365,7 @@ export default function Careers() {
               </button>
             </motion.div>
           ) : (
-            <form onSubmit={handleSubmit} className="bg-white rounded-2xl border border-[#C2D8EB] p-8 sm:p-12 shadow-[0_12px_36px_rgba(7,41,74,0.06)] space-y-12">
+            <form onSubmit={handleSubmit} noValidate className="bg-white rounded-2xl border border-[#C2D8EB] p-8 sm:p-12 shadow-[0_12px_36px_rgba(7,41,74,0.06)] space-y-12">
 
               {/* ── Sub-group 1: Personal Details ── */}
               <div>
@@ -297,59 +373,91 @@ export default function Careers() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div>
-                    <label className={FORM_LABEL_CLASS}>
+                    <label htmlFor="career-fullName" className={FORM_LABEL_CLASS}>
                       Full Name *
                     </label>
                     <input
+                      id="career-fullName"
                       type="text"
                       required
+                      aria-invalid={Boolean(fieldErrors.fullName)}
                       placeholder="e.g. Rahul Sharma"
                       value={formData.fullName}
-                      onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                      className={FORM_FIELD_CLASS}
+                      onChange={(e) => handleFieldChange('fullName', e.target.value)}
+                      onBlur={() => handleFieldBlur('fullName')}
+                      className={fieldErrors.fullName ? FORM_FIELD_ERROR_CLASS : FORM_FIELD_CLASS}
                     />
+                    {fieldErrors.fullName && (
+                      <p className="mt-1.5 text-[12px] text-red-600 font-medium" role="alert">
+                        {fieldErrors.fullName}
+                      </p>
+                    )}
                   </div>
 
                   <div>
-                    <label className={FORM_LABEL_CLASS}>
+                    <label htmlFor="career-mobileNumber" className={FORM_LABEL_CLASS}>
                       Mobile Number *
                     </label>
                     <input
+                      id="career-mobileNumber"
                       type="tel"
                       required
+                      aria-invalid={Boolean(fieldErrors.mobileNumber)}
                       placeholder="+91 98765 43210"
                       value={formData.mobileNumber}
-                      onChange={(e) => setFormData({ ...formData, mobileNumber: e.target.value })}
-                      className={FORM_FIELD_CLASS}
+                      onChange={(e) => handleFieldChange('mobileNumber', e.target.value)}
+                      onBlur={() => handleFieldBlur('mobileNumber')}
+                      className={fieldErrors.mobileNumber ? FORM_FIELD_ERROR_CLASS : FORM_FIELD_CLASS}
                     />
+                    {fieldErrors.mobileNumber && (
+                      <p className="mt-1.5 text-[12px] text-red-600 font-medium" role="alert">
+                        {fieldErrors.mobileNumber}
+                      </p>
+                    )}
                   </div>
 
                   <div>
-                    <label className={FORM_LABEL_CLASS}>
+                    <label htmlFor="career-emailAddress" className={FORM_LABEL_CLASS}>
                       Email Address *
                     </label>
                     <input
+                      id="career-emailAddress"
                       type="email"
                       required
+                      aria-invalid={Boolean(fieldErrors.emailAddress)}
                       placeholder="rahul.sharma@example.com"
                       value={formData.emailAddress}
-                      onChange={(e) => setFormData({ ...formData, emailAddress: e.target.value })}
-                      className={FORM_FIELD_CLASS}
+                      onChange={(e) => handleFieldChange('emailAddress', e.target.value)}
+                      onBlur={() => handleFieldBlur('emailAddress')}
+                      className={fieldErrors.emailAddress ? FORM_FIELD_ERROR_CLASS : FORM_FIELD_CLASS}
                     />
+                    {fieldErrors.emailAddress && (
+                      <p className="mt-1.5 text-[12px] text-red-600 font-medium" role="alert">
+                        {fieldErrors.emailAddress}
+                      </p>
+                    )}
                   </div>
 
                   <div>
-                    <label className={FORM_LABEL_CLASS}>
+                    <label htmlFor="career-currentLocation" className={FORM_LABEL_CLASS}>
                       Current Location *
                     </label>
                     <input
+                      id="career-currentLocation"
                       type="text"
                       required
+                      aria-invalid={Boolean(fieldErrors.currentLocation)}
                       placeholder="e.g. Hyderabad / Visakhapatnam / Bangalore"
                       value={formData.currentLocation}
-                      onChange={(e) => setFormData({ ...formData, currentLocation: e.target.value })}
-                      className={FORM_FIELD_CLASS}
+                      onChange={(e) => handleFieldChange('currentLocation', e.target.value)}
+                      onBlur={() => handleFieldBlur('currentLocation')}
+                      className={fieldErrors.currentLocation ? FORM_FIELD_ERROR_CLASS : FORM_FIELD_CLASS}
                     />
+                    {fieldErrors.currentLocation && (
+                      <p className="mt-1.5 text-[12px] text-red-600 font-medium" role="alert">
+                        {fieldErrors.currentLocation}
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>
@@ -361,41 +469,51 @@ export default function Careers() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div>
-                    <label className={FORM_LABEL_CLASS}>
+                    <label htmlFor="career-positionAppliedFor" className={FORM_LABEL_CLASS}>
                       Position Applied For *
                     </label>
                     <input
+                      id="career-positionAppliedFor"
                       type="text"
                       required
+                      aria-invalid={Boolean(fieldErrors.positionAppliedFor)}
                       placeholder="e.g. Senior Project Engineer"
                       value={formData.positionAppliedFor}
-                      onChange={(e) => setFormData({ ...formData, positionAppliedFor: e.target.value })}
-                      className={FORM_FIELD_CLASS}
+                      onChange={(e) => handleFieldChange('positionAppliedFor', e.target.value)}
+                      onBlur={() => handleFieldBlur('positionAppliedFor')}
+                      className={fieldErrors.positionAppliedFor ? FORM_FIELD_ERROR_CLASS : FORM_FIELD_CLASS}
                     />
+                    {fieldErrors.positionAppliedFor && (
+                      <p className="mt-1.5 text-[12px] text-red-600 font-medium" role="alert">
+                        {fieldErrors.positionAppliedFor}
+                      </p>
+                    )}
                   </div>
 
                   <div>
-                    <label className={FORM_LABEL_CLASS}>
+                    <label htmlFor="career-department" className={FORM_LABEL_CLASS}>
                       Department *
                     </label>
                     <select
+                      id="career-department"
                       value={formData.department}
-                      onChange={(e) => setFormData({ ...formData, department: e.target.value })}
+                      onChange={(e) => handleFieldChange('department', e.target.value)}
                       className={`${FORM_FIELD_CLASS} cursor-pointer`}
                     >
-                      {departmentOptions.map((opt, i) => (
+                      {visibleDepartments.map((opt, i) => (
                         <option key={i} value={opt}>{opt}</option>
                       ))}
                     </select>
                   </div>
 
                   <div>
-                    <label className={FORM_LABEL_CLASS}>
+                    <label htmlFor="career-totalExperience" className={FORM_LABEL_CLASS}>
                       Total Experience *
                     </label>
                     <select
+                      id="career-totalExperience"
                       value={formData.totalExperience}
-                      onChange={(e) => setFormData({ ...formData, totalExperience: e.target.value })}
+                      onChange={(e) => handleFieldChange('totalExperience', e.target.value)}
                       className={`${FORM_FIELD_CLASS} cursor-pointer`}
                     >
                       {experienceOptions.map((exp, i) => (
@@ -467,7 +585,15 @@ export default function Careers() {
               <div>
                 <FormSectionHeader number="03" title="Resume Upload" />
 
-                <div className="border-2 border-dashed border-[#B2CEE7] hover:border-accent rounded-xl p-8 text-center transition-colors bg-[#EEF5FB]/60">
+                <div
+                  id="resume-dropzone"
+                  tabIndex={-1}
+                  className={`border-2 border-dashed rounded-xl p-8 text-center transition-colors ${
+                    fieldErrors.resume
+                      ? 'border-red-500 bg-red-50/40'
+                      : 'border-[#B2CEE7] hover:border-accent bg-[#EEF5FB]/60'
+                  }`}
+                >
                   <input
                     ref={fileInputRef}
                     type="file"
@@ -507,6 +633,11 @@ export default function Careers() {
                     )}
                   </label>
                 </div>
+                {fieldErrors.resume && (
+                  <p className="mt-2 text-[12.5px] text-red-600 font-medium" role="alert">
+                    {fieldErrors.resume}
+                  </p>
+                )}
               </div>
 
 
@@ -531,18 +662,32 @@ export default function Careers() {
 
               {/* ── Sub-group 5: Consent & Submit ── */}
               <div className="pt-4 border-t border-line space-y-6">
-                <label className="flex items-start gap-3 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    required
-                    checked={formData.consent}
-                    onChange={(e) => setFormData({ ...formData, consent: e.target.checked })}
-                    className="mt-1 w-4 h-4 rounded text-accent focus:ring-accent border-[#9ABCE0]"
-                  />
-                  <span className="text-[13px] sm:text-[14px] text-ink font-body font-normal leading-relaxed">
-                    I agree to share my details with Northstar Homes for recruitment purposes.
-                  </span>
-                </label>
+                <div>
+                  <label className="flex items-start gap-3 cursor-pointer">
+                    <input
+                      id="career-consent"
+                      type="checkbox"
+                      required
+                      checked={formData.consent}
+                      onChange={(e) => {
+                        const checked = e.target.checked;
+                        setFormData({ ...formData, consent: checked });
+                        if (checked && fieldErrors.consent) {
+                          setFieldErrors((prev) => ({ ...prev, consent: '' }));
+                        }
+                      }}
+                      className="mt-1 w-4 h-4 rounded text-accent focus:ring-accent border-[#9ABCE0]"
+                    />
+                    <span className="text-[13px] sm:text-[14px] text-ink font-body font-normal leading-relaxed">
+                      I agree to share my details with Northstar Homes for recruitment purposes.
+                    </span>
+                  </label>
+                  {fieldErrors.consent && (
+                    <p className="mt-1.5 text-[12px] text-red-600 font-medium" role="alert">
+                      {fieldErrors.consent}
+                    </p>
+                  )}
+                </div>
 
                 {submitError && (
                   <div

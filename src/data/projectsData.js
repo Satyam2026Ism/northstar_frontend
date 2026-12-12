@@ -70,7 +70,7 @@ import imgLeela2 from '../assets/project_images/leela/img2The_Leela_night-view.w
 import imgLeela3 from '../assets/project_images/leela/img3parking-view-1.webp';
 import imgAmgPlaza1 from '../assets/project_images/amg-plaza/img1.webp';
 import imgAmgPlaza2 from '../assets/project_images/amg-plaza/img2.webp';
-import imgAmgPlaza3 from '../assets/project_images/amg-plaza/img3img1 - Copy.webp';
+import imgAmgPlaza3 from '../assets/project_images/amg-plaza/img1.webp';
 import imgGardenSuites1 from '../assets/project_images/garden-suites/img1.webp';
 import imgGardenSuites2 from '../assets/project_images/garden-suites/img2.webp';
 import imgGardenSuites3 from '../assets/project_images/garden-suites/img3.webp';

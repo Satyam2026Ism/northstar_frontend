@@ -1,3 +1,9 @@
+import {
+  validateEmailAddress,
+  validateMobileNumber,
+  validatePersonName,
+} from '../utils/formValidation';
+
 export const ZOHO_WEBTOLEAD_URL = 'https://crm.zoho.in/crm/WebToLeadForm';
 
 const ZOHO_HIDDEN_DEFAULTS = {
@@ -18,8 +24,6 @@ const PROJECT_LEADCF8_MAP = {
   'park-avenue': 'NorthStar Park Avenue',
   'golden-valley': 'NorthStar Golden Valley',
 };
-
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
  * Resolves Zoho CRM LEADCF8 picklist value and formats Description context for fallback routes.
@@ -59,14 +63,17 @@ export function buildZohoLeadFormData({
   const cleanMobile = String(mobile ?? '').trim();
   const cleanEmail = String(email ?? '').trim();
 
-  if (!cleanName) {
-    throw new Error('Name is required.');
+  const nameError = validatePersonName(cleanName, 'Name');
+  if (nameError) {
+    throw new Error(nameError);
   }
-  if (!cleanMobile) {
-    throw new Error('Mobile number is required.');
+  const mobileError = validateMobileNumber(cleanMobile);
+  if (mobileError) {
+    throw new Error(mobileError);
   }
-  if ((requireEmail && !cleanEmail) || (cleanEmail && !EMAIL_REGEX.test(cleanEmail))) {
-    throw new Error('Please provide a valid email address.');
+  const emailError = validateEmailAddress(cleanEmail, { required: requireEmail });
+  if (emailError) {
+    throw new Error(emailError);
   }
 
   const { leadCf8, description } = resolveZohoProjectFields({ projectId, projectName, message });

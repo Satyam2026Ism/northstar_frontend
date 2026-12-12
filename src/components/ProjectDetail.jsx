@@ -1,11 +1,28 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { projectsData } from '../data/projectsData';
 import { siteConfig } from '../siteConfig';
 import AmenitiesOptionD from './AmenitiesOptionD';
 import ExploreExperience from './ExploreExperience';
 import { submitZohoLead } from '../config/zohoLead';
-import { fetchHiddenKeySet, fetchProjectProgressPhotos } from '../config/galleryApi';
+import {
+  fetchHiddenKeySet,
+  fetchProjectMediaItems,
+  fetchProjectProgressPhotos,
+} from '../config/galleryApi';
+import { buildEffectiveProject } from '../utils/projectMediaHelpers';
+import {
+  focusFirstInvalidField,
+  validateEmailAddress,
+  validateMobileNumber,
+  validatePersonName,
+} from '../utils/formValidation';
+
+const PROJECT_ENQUIRY_VALIDATORS = {
+  name: (val) => validatePersonName(val, 'Name'),
+  mobile: (val) => validateMobileNumber(val),
+  email: (val) => validateEmailAddress(val, { required: false }),
+};
 
 const PROJECT_FORM_HEADING_RULES = [
   { pattern: /plot/i, heading: 'Find Your Plot' },
@@ -48,6 +65,8 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
     });
   const [cmsProgressPhotos, setCmsProgressPhotos] = useState([]);
   const [hiddenProgressKeys, setHiddenProgressKeys] = useState(() => new Set());
+  const [cmsProjectMedia, setCmsProjectMedia] = useState([]);
+  const [hiddenProjectMediaKeys, setHiddenProjectMediaKeys] = useState(() => new Set());
   const [activeSection, setActiveSection] = useState('overview');
 
   // Form State
@@ -60,6 +79,7 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
   const [copiedBrochure, setCopiedBrochure] = useState(false);
 
   // Smooth scroll directly to the Experience section and open Brochure tab
@@ -111,7 +131,7 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
     }
   }, [projectId]);
 
-  // Fetch CMS progress photos and hidden built-in progress keys on project change
+  // Fetch CMS progress photos, project media/plans, and hidden built-in keys on project change
   useEffect(() => {
     let active = true;
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -119,11 +139,17 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
     Promise.allSettled([
       fetchProjectProgressPhotos(project.id),
       fetchHiddenKeySet('progress'),
-    ]).then(([photosRes, hiddenRes]) => {
+      fetchProjectMediaItems(project.id),
+      fetchHiddenKeySet('project-media'),
+    ]).then(([photosRes, hiddenProgRes, mediaRes, hiddenMediaRes]) => {
       if (!active) return;
       setCmsProgressPhotos(photosRes.status === 'fulfilled' ? photosRes.value || [] : []);
       setHiddenProgressKeys(
-        hiddenRes.status === 'fulfilled' ? hiddenRes.value : new Set(),
+        hiddenProgRes.status === 'fulfilled' ? hiddenProgRes.value : new Set(),
+      );
+      setCmsProjectMedia(mediaRes.status === 'fulfilled' ? mediaRes.value || [] : []);
+      setHiddenProjectMediaKeys(
+        hiddenMediaRes.status === 'fulfilled' ? hiddenMediaRes.value : new Set(),
       );
     });
 
@@ -131,6 +157,11 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
       active = false;
     };
   }, [projectId, project.id]);
+
+  const effectiveProject = useMemo(
+    () => buildEffectiveProject(project, cmsProjectMedia, hiddenProjectMediaKeys),
+    [project, cmsProjectMedia, hiddenProjectMediaKeys],
+  );
 
   // Scroll spy to highlight active section in secondary sub-navigation
   useEffect(() => {
@@ -152,23 +183,63 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  const handleProjectFieldChange = (fieldKey, value) => {
+    setFormData((prev) => ({ ...prev, [fieldKey]: value }));
+    if (fieldErrors[fieldKey] && PROJECT_ENQUIRY_VALIDATORS[fieldKey]) {
+      setFieldErrors((prev) => ({
+        ...prev,
+        [fieldKey]: PROJECT_ENQUIRY_VALIDATORS[fieldKey](value),
+      }));
+    }
+    if (submitError) setSubmitError('');
+  };
+
+  const handleProjectFieldBlur = (fieldKey) => {
+    const validator = PROJECT_ENQUIRY_VALIDATORS[fieldKey];
+    if (!validator) return;
+    setFieldErrors((prev) => ({
+      ...prev,
+      [fieldKey]: validator(formData[fieldKey]),
+    }));
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitError('');
+
+    const nextErrors = {};
+    for (const [key, validator] of Object.entries(PROJECT_ENQUIRY_VALIDATORS)) {
+      const err = validator(formData[key]);
+      if (err) nextErrors[key] = err;
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
+      setSubmitError('Please fix the highlighted fields before submitting.');
+      focusFirstInvalidField(
+        ['name', 'mobile', 'email'],
+        nextErrors,
+        (key) => `project-enquiry-${key}`,
+      );
+      return;
+    }
+
+    setFieldErrors({});
     setIsSubmitting(true);
 
     try {
       await submitZohoLead({
-        lastName: formData.name,
-        mobile: formData.mobile,
-        email: formData.email,
-        message: formData.message,
+        lastName: formData.name.trim(),
+        mobile: formData.mobile.trim(),
+        email: formData.email.trim(),
+        message: formData.message.trim(),
         projectId: project.id,
         projectName: project.name,
         requireEmail: false,
       });
 
       setFormSubmitted(true);
+      setFieldErrors({});
       setFormData({
         name: '',
         mobile: '',
@@ -318,7 +389,7 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
 
             {/* Right: Quick Action CTAs */}
             <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-              {project.brochureUrl && (
+              {effectiveProject.brochureUrl && (
                 <div className="hidden sm:flex items-center gap-1 bg-white/70 p-1 rounded-full border border-line shadow-xs">
                   {/* View Brochure Section */}
                   <button
@@ -597,10 +668,10 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
       {/* ─────────────────────────────────────────────────────────────
           SECTION 5: EXPLORE THE EXPERIENCE (Visual-First Slider)
       ───────────────────────────────────────────────────────────── */}
-      <ExploreExperience 
-        project={project} 
-        activeTab={activeExperienceTab} 
-        onTabChange={setActiveExperienceTab} 
+      <ExploreExperience
+        project={effectiveProject}
+        activeTab={activeExperienceTab}
+        onTabChange={setActiveExperienceTab}
       />
 
       {/* ─────────────────────────────────────────────────────────────
@@ -1027,7 +1098,7 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
                   </div>
                 </a>
 
-                {project.brochureUrl && (
+                {effectiveProject.brochureUrl && (
                   <div className="p-4 sm:p-5 rounded-xl bg-white/5 border border-white/10 flex flex-col gap-3.5">
                     <div className="flex items-center justify-between gap-4">
                       <div className="flex items-center gap-3.5">
@@ -1055,8 +1126,8 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
                           </svg>
                           <span>View</span>
                         </button>
-                        <a 
-                          href={project.brochureUrl}
+                        <a
+                          href={effectiveProject.brochureUrl}
                           download
                           className="px-3 py-2 rounded-lg bg-white/15 hover:bg-white text-white hover:text-ink text-[12px] font-medium transition-all shrink-0 cursor-pointer"
                           title="Download PDF"
@@ -1198,7 +1269,7 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
                     </button>
                   </div>
                 ) : (
-                  <form onSubmit={handleSubmit} className="space-y-4">
+                  <form onSubmit={handleSubmit} noValidate className="space-y-4">
 
                     {/* Name */}
                     <div>
@@ -1209,12 +1280,21 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
                         id="project-enquiry-name"
                         type="text"
                         required
+                        aria-invalid={Boolean(fieldErrors.name)}
                         autoComplete="name"
                         placeholder="Your name"
                         value={formData.name}
-                        onChange={(e) => setFormData({...formData, name: e.target.value})}
-                        className="w-full px-3.5 py-2.5 rounded-lg border border-line bg-soft text-ink text-[14px] focus:outline-none focus:border-accent transition-colors"
+                        onChange={(e) => handleProjectFieldChange('name', e.target.value)}
+                        onBlur={() => handleProjectFieldBlur('name')}
+                        className={`w-full px-3.5 py-2.5 rounded-lg border bg-soft text-ink text-[14px] focus:outline-none transition-colors ${
+                          fieldErrors.name ? 'border-red-500 focus:border-red-500' : 'border-line focus:border-accent'
+                        }`}
                       />
+                      {fieldErrors.name && (
+                        <p className="mt-1 text-[11.5px] text-red-600 font-medium" role="alert">
+                          {fieldErrors.name}
+                        </p>
+                      )}
                     </div>
 
                     {/* Mobile */}
@@ -1227,12 +1307,21 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
                         type="tel"
                         inputMode="tel"
                         required
+                        aria-invalid={Boolean(fieldErrors.mobile)}
                         autoComplete="tel"
                         placeholder="Your mobile number"
                         value={formData.mobile}
-                        onChange={(e) => setFormData({...formData, mobile: e.target.value})}
-                        className="w-full px-3.5 py-2.5 rounded-lg border border-line bg-soft text-ink text-[14px] focus:outline-none focus:border-accent transition-colors"
+                        onChange={(e) => handleProjectFieldChange('mobile', e.target.value)}
+                        onBlur={() => handleProjectFieldBlur('mobile')}
+                        className={`w-full px-3.5 py-2.5 rounded-lg border bg-soft text-ink text-[14px] focus:outline-none transition-colors ${
+                          fieldErrors.mobile ? 'border-red-500 focus:border-red-500' : 'border-line focus:border-accent'
+                        }`}
                       />
+                      {fieldErrors.mobile && (
+                        <p className="mt-1 text-[11.5px] text-red-600 font-medium" role="alert">
+                          {fieldErrors.mobile}
+                        </p>
+                      )}
                     </div>
 
                     {/* Email */}
@@ -1243,12 +1332,21 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
                       <input
                         id="project-enquiry-email"
                         type="email"
+                        aria-invalid={Boolean(fieldErrors.email)}
                         autoComplete="email"
                         placeholder="your@email.com"
                         value={formData.email}
-                        onChange={(e) => setFormData({...formData, email: e.target.value})}
-                        className="w-full px-3.5 py-2.5 rounded-lg border border-line bg-soft text-ink text-[14px] focus:outline-none focus:border-accent transition-colors"
+                        onChange={(e) => handleProjectFieldChange('email', e.target.value)}
+                        onBlur={() => handleProjectFieldBlur('email')}
+                        className={`w-full px-3.5 py-2.5 rounded-lg border bg-soft text-ink text-[14px] focus:outline-none transition-colors ${
+                          fieldErrors.email ? 'border-red-500 focus:border-red-500' : 'border-line focus:border-accent'
+                        }`}
                       />
+                      {fieldErrors.email && (
+                        <p className="mt-1 text-[11.5px] text-red-600 font-medium" role="alert">
+                          {fieldErrors.email}
+                        </p>
+                      )}
                     </div>
 
                     {/* Message */}

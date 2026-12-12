@@ -6,6 +6,7 @@ import InlineDeleteButton from './InlineDeleteButton';
 import TimelineAdminSection from './TimelineAdminSection';
 import BlogAdminSection from './BlogAdminSection';
 import ProjectProgressAdminSection from './ProjectProgressAdminSection';
+import ProjectMediaAdminSection from './ProjectMediaAdminSection';
 import CareersAdminSection from './CareersAdminSection';
 import AwardsAdminSection from './AwardsAdminSection';
 import TestimonialsAdminSection from './TestimonialsAdminSection';
@@ -53,6 +54,13 @@ const ADMIN_TABS = {
     previewHref: '#project/sanctuary',
     previewLabel: 'View Project Page →',
   },
+  projectMedia: {
+    id: 'projectMedia',
+    label: 'Project Media & Plans',
+    heading: 'Manage Project Photos, Videos & Plans',
+    previewHref: '#project/sanctuary',
+    previewLabel: 'View Project Page →',
+  },
   careers: {
     id: 'careers',
     label: 'Careers',
@@ -87,6 +95,7 @@ const ADMIN_SECTION_COMPONENTS = {
   timeline: TimelineAdminSection,
   blogs: BlogAdminSection,
   progress: ProjectProgressAdminSection,
+  projectMedia: ProjectMediaAdminSection,
   careers: CareersAdminSection,
   awards: AwardsAdminSection,
   testimonials: TestimonialsAdminSection,

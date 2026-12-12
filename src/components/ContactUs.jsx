@@ -2,6 +2,31 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { submitApiForm } from '../config/galleryApi';
 import { submitZohoLead } from '../config/zohoLead';
+import {
+  focusFirstInvalidField,
+  validateEmailAddress,
+  validateMobileNumber,
+  validatePersonName,
+  validateRequiredText,
+} from '../utils/formValidation';
+
+const CONTACT_FIELD_VALIDATORS = {
+  enquiryType: (val) =>
+    String(val ?? '').trim() ? '' : 'Please select Material (Purchase) or Contractor.',
+  name: (val) => validatePersonName(val, 'Name'),
+  mobile: (val) => validateMobileNumber(val),
+  email: (val) => validateEmailAddress(val, { required: true }),
+  rera: (val) => validateRequiredText(val, 'RERA Reg No.', 3),
+  location: (val) => validateRequiredText(val, 'Location', 2),
+  remarks: (val, field) => validateRequiredText(val, field?.label || 'Remarks', 3),
+};
+
+function validateContactField(field, value) {
+  const validator = CONTACT_FIELD_VALIDATORS[field.id];
+  if (validator) return validator(value, field);
+  if (field.required) return validateRequiredText(value, field.label, 2);
+  return '';
+}
 
 // 4 distinct contact configurations strictly verbatim from client
 const contactConfigs = {
@@ -79,6 +104,7 @@ const contactConfigs = {
 export default function ContactUs({ type = 'general' }) {
   const config = contactConfigs[type] || contactConfigs.general;
   const [formData, setFormData] = useState({});
+  const [fieldErrors, setFieldErrors] = useState({});
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
@@ -89,16 +115,49 @@ export default function ContactUs({ type = 'general' }) {
     document.body.scrollTop = 0;
     setIsSubmitted(false);
     setSubmitError('');
+    setFieldErrors({});
     setFormData({});
   }, [type]);
 
-  const handleInputChange = (fieldId, value) => {
-    setFormData(prev => ({ ...prev, [fieldId]: value }));
+  const handleInputChange = (field, value) => {
+    setFormData((prev) => ({ ...prev, [field.id]: value }));
+    if (fieldErrors[field.id]) {
+      const nextErr = validateContactField(field, value);
+      setFieldErrors((prev) => ({ ...prev, [field.id]: nextErr }));
+    }
+    if (submitError) setSubmitError('');
+  };
+
+  const handleFieldBlur = (field) => {
+    const nextErr = validateContactField(field, formData[field.id] || '');
+    setFieldErrors((prev) => ({ ...prev, [field.id]: nextErr }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitError('');
+
+    const nextErrors = {};
+    const cleanedData = {};
+    for (const field of config.fields) {
+      const rawVal = formData[field.id] || '';
+      const err = validateContactField(field, rawVal);
+      if (err) nextErrors[field.id] = err;
+      cleanedData[field.id] = String(rawVal).trim();
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
+      setSubmitError('Please fix the highlighted fields below before submitting.');
+      focusFirstInvalidField(
+        config.fields.map((f) => f.id),
+        nextErrors,
+        (id) => `contact-${config.id}-${id}`,
+      );
+      return;
+    }
+
+    setFieldErrors({});
     setIsSubmitting(true);
 
     const sendContactEmail = () =>
@@ -108,7 +167,7 @@ export default function ContactUs({ type = 'general' }) {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             type: config.id,
-            ...formData,
+            ...cleanedData,
           }),
         },
         'Unable to submit your enquiry right now. Please try again.'
@@ -118,10 +177,10 @@ export default function ContactUs({ type = 'general' }) {
       if (config.id === 'general') {
         const [zohoResult, emailResult] = await Promise.allSettled([
           submitZohoLead({
-            lastName: formData.name,
-            mobile: formData.mobile,
-            email: formData.email,
-            message: formData.remarks,
+            lastName: cleanedData.name,
+            mobile: cleanedData.mobile,
+            email: cleanedData.email,
+            message: cleanedData.remarks,
             projectName: 'Contact Us - General Enquiry',
           }),
           sendContactEmail(),
@@ -147,6 +206,7 @@ export default function ContactUs({ type = 'general' }) {
 
   const handleReset = () => {
     setFormData({});
+    setFieldErrors({});
     setSubmitError('');
     setIsSubmitted(false);
   };
@@ -226,66 +286,98 @@ export default function ContactUs({ type = 'general' }) {
               ) : (
                 <form
                   onSubmit={handleSubmit}
+                  noValidate
                   className="space-y-6"
                 >
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
-                    {config.fields.filter(f => f.type !== 'textarea').map(field => (
-                      <div 
-                        key={field.id} 
-                        className={config.fields.filter(f => f.type !== 'textarea').length % 2 !== 0 && (field.id === 'location' || field.id === 'rera') ? 'md:col-span-2' : ''}
-                      >
-                        <label htmlFor={`contact-${config.id}-${field.id}`} className="block text-[12px] tracking-[0.16em] uppercase font-body font-semibold text-ink mb-2">
-                          {field.label} <span className="text-red-500">*</span>
-                        </label>
-                        {field.type === 'select' ? (
-                          <select
-                            id={`contact-${config.id}-${field.id}`}
-                            required={field.required}
-                            value={formData[field.id] || ''}
-                            onChange={(e) => handleInputChange(field.id, e.target.value)}
-                            className="w-full px-4 py-3 bg-[#EEF5FB]/40 border border-line rounded-lg text-ink font-body text-[15px] focus:outline-none focus:border-accent focus:bg-white transition-all cursor-pointer"
-                          >
-                            <option value="" disabled>{field.placeholder}</option>
-                            {field.options?.map(opt => {
-                              const option = typeof opt === 'string' ? { label: opt, value: opt } : opt;
-                              return (
-                                <option key={option.value} value={option.value}>
-                                  {option.label}
-                                </option>
-                              );
-                            })}
-                          </select>
-                        ) : (
-                          <input
-                            id={`contact-${config.id}-${field.id}`}
-                            type={field.type}
-                            required={field.required}
-                            placeholder={field.placeholder}
-                            value={formData[field.id] || ''}
-                            onChange={(e) => handleInputChange(field.id, e.target.value)}
-                            className="w-full px-4 py-3 bg-[#EEF5FB]/40 border border-line rounded-lg text-ink font-body text-[15px] placeholder:text-muted/60 focus:outline-none focus:border-accent focus:bg-white transition-all"
-                          />
-                        )}
-                      </div>
-                    ))}
+                    {config.fields.filter(f => f.type !== 'textarea').map(field => {
+                      const errMsg = fieldErrors[field.id];
+                      const fieldInputId = `contact-${config.id}-${field.id}`;
+                      return (
+                        <div
+                          key={field.id}
+                          className={config.fields.filter(f => f.type !== 'textarea').length % 2 !== 0 && (field.id === 'location' || field.id === 'rera') ? 'md:col-span-2' : ''}
+                        >
+                          <label htmlFor={fieldInputId} className="block text-[12px] tracking-[0.16em] uppercase font-body font-semibold text-ink mb-2">
+                            {field.label} <span className="text-red-500">*</span>
+                          </label>
+                          {field.type === 'select' ? (
+                            <select
+                              id={fieldInputId}
+                              required={field.required}
+                              aria-invalid={Boolean(errMsg)}
+                              value={formData[field.id] || ''}
+                              onChange={(e) => handleInputChange(field, e.target.value)}
+                              onBlur={() => handleFieldBlur(field)}
+                              className={`w-full px-4 py-3 bg-[#EEF5FB]/40 border rounded-lg text-ink font-body text-[15px] focus:outline-none focus:bg-white transition-all cursor-pointer ${
+                                errMsg ? 'border-red-500 focus:border-red-500' : 'border-line focus:border-accent'
+                              }`}
+                            >
+                              <option value="" disabled>{field.placeholder}</option>
+                              {field.options?.map(opt => {
+                                const option = typeof opt === 'string' ? { label: opt, value: opt } : opt;
+                                return (
+                                  <option key={option.value} value={option.value}>
+                                    {option.label}
+                                  </option>
+                                );
+                              })}
+                            </select>
+                          ) : (
+                            <input
+                              id={fieldInputId}
+                              type={field.type}
+                              required={field.required}
+                              aria-invalid={Boolean(errMsg)}
+                              placeholder={field.placeholder}
+                              value={formData[field.id] || ''}
+                              onChange={(e) => handleInputChange(field, e.target.value)}
+                              onBlur={() => handleFieldBlur(field)}
+                              className={`w-full px-4 py-3 bg-[#EEF5FB]/40 border rounded-lg text-ink font-body text-[15px] placeholder:text-muted/60 focus:outline-none focus:bg-white transition-all ${
+                                errMsg ? 'border-red-500 focus:border-red-500' : 'border-line focus:border-accent'
+                              }`}
+                            />
+                          )}
+                          {errMsg && (
+                            <p className="mt-1.5 text-[12px] text-red-600 font-medium" role="alert">
+                              {errMsg}
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
 
                   {/* Textarea fields (Remarks / Remark) */}
-                  {config.fields.filter(f => f.type === 'textarea').map(field => (
-                    <div key={field.id}>
-                      <label className="block text-[12px] tracking-[0.16em] uppercase font-body font-semibold text-ink mb-2">
-                        {field.label} <span className="text-red-500">*</span>
-                      </label>
-                      <textarea
-                        rows={4}
-                        required={field.required}
-                        placeholder={field.placeholder}
-                        value={formData[field.id] || ''}
-                        onChange={(e) => handleInputChange(field.id, e.target.value)}
-                        className="w-full px-4 py-3 bg-[#EEF5FB]/40 border border-line rounded-lg text-ink font-body text-[15px] placeholder:text-muted/60 focus:outline-none focus:border-accent focus:bg-white transition-all resize-y"
-                      />
-                    </div>
-                  ))}
+                  {config.fields.filter(f => f.type === 'textarea').map(field => {
+                    const errMsg = fieldErrors[field.id];
+                    const textareaId = `contact-${config.id}-${field.id}`;
+                    return (
+                      <div key={field.id}>
+                        <label htmlFor={textareaId} className="block text-[12px] tracking-[0.16em] uppercase font-body font-semibold text-ink mb-2">
+                          {field.label} <span className="text-red-500">*</span>
+                        </label>
+                        <textarea
+                          id={textareaId}
+                          rows={4}
+                          required={field.required}
+                          aria-invalid={Boolean(errMsg)}
+                          placeholder={field.placeholder}
+                          value={formData[field.id] || ''}
+                          onChange={(e) => handleInputChange(field, e.target.value)}
+                          onBlur={() => handleFieldBlur(field)}
+                          className={`w-full px-4 py-3 bg-[#EEF5FB]/40 border rounded-lg text-ink font-body text-[15px] placeholder:text-muted/60 focus:outline-none focus:bg-white transition-all resize-y ${
+                            errMsg ? 'border-red-500 focus:border-red-500' : 'border-line focus:border-accent'
+                          }`}
+                        />
+                        {errMsg && (
+                          <p className="mt-1.5 text-[12px] text-red-600 font-medium" role="alert">
+                            {errMsg}
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })}
 
                   {submitError && (
                     <div
