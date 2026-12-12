@@ -97,7 +97,7 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
 
   // URL generator for sharing direct access to brochure section
   const getShareableBrochureUrl = () => {
-    return `${window.location.origin}/#project/${project.id}?tab=brochure`;
+    return `${window.location.origin}/project/${project.id}?tab=brochure`;
   };
 
   // Brochure share handlers
