@@ -25,6 +25,8 @@ jobs:
         run: npm ci
 
       - name: Build production bundle & SEO prerender
+        env:
+          VITE_GALLERY_API_URL: ${{ secrets.VITE_GALLERY_API_URL || 'https://northstar-backend-esq4.onrender.com' }}
         run: npm run build
 
       - name: Deploy dist/ to GoDaddy via FTP
