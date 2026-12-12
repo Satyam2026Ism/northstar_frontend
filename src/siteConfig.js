@@ -138,7 +138,7 @@ export const siteConfig = {
     },
   ],
   
-  whatsappUrl: 'https://api.whatsapp.com/send?phone=+917794823434&text=Hi',
+  whatsappUrl: 'https://api.whatsapp.com/send/?phone=917794823434&text=Hi',
 
   socials: {
     facebook: 'https://www.facebook.com/NorthstarHomesProjects',
