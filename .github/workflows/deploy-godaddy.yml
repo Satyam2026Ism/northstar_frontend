@@ -24,6 +24,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Install Chromium for full-DOM SEO prerendering
+        run: npx playwright install --with-deps chromium
+
       - name: Build production bundle & SEO prerender
         env:
           VITE_GALLERY_API_URL: ${{ secrets.VITE_GALLERY_API_URL || 'https://northstar-backend-esq4.onrender.com' }}

@@ -1,6 +1,8 @@
 import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
 import {
   SITE_URL,
   PROJECT_SEO,
@@ -13,6 +15,23 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 const distDir = path.join(rootDir, 'dist');
 const blogPostsPath = path.join(rootDir, 'src', 'data', 'blogPosts.json');
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.woff2': 'font/woff2',
+  '.mp4': 'video/mp4',
+  '.pdf': 'application/pdf',
+  '.xml': 'application/xml',
+  '.txt': 'text/plain',
+};
 
 function escapeHtml(str = '') {
   return String(str)
@@ -31,7 +50,7 @@ function escapeXml(str = '') {
     .replace(/'/g, '&apos;');
 }
 
-function injectMetaIntoHtml(templateHtml, meta) {
+function injectMetaIntoHtml(templateHtml, meta, renderedRootHtml = null) {
   let html = templateHtml;
   const safeTitle = escapeHtml(meta.title);
   const safeDesc = escapeHtml(meta.description);
@@ -75,10 +94,58 @@ function injectMetaIntoHtml(templateHtml, meta) {
   const ldTag = `    <script id="nsh-jsonld" type="application/ld+json">${JSON.stringify(meta.jsonLd)}</script>\n  </head>`;
   html = html.replace(/<\/head>/i, ldTag);
 
+  if (renderedRootHtml) {
+    html = html.replace(
+      /<div id="root"><\/div>/i,
+      `<div id="root">${renderedRootHtml}</div>`
+    );
+  }
+
   if (meta.canonicalUrl !== `${SITE_URL}/`) {
     html = html.replace(/(src|href)="\.\/(assets\/|favicon\.svg)/g, '$1="/$2');
   }
   return html;
+}
+
+function startStaticServer(root) {
+  return new Promise((resolve) => {
+    const server = http.createServer((req, res) => {
+      const reqPath = (req.url || '/').split('?')[0];
+      let filePath = path.join(root, reqPath === '/' ? 'index.html' : reqPath);
+
+      if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
+        filePath = path.join(filePath, 'index.html');
+      }
+      if (!fs.existsSync(filePath)) {
+        filePath = path.join(root, 'index.html');
+      }
+
+      const ext = path.extname(filePath).toLowerCase();
+      res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
+      fs.createReadStream(filePath).pipe(res);
+    });
+
+    server.listen(0, '127.0.0.1', () => {
+      const { port } = server.address();
+      resolve({ server, baseUrl: `http://127.0.0.1:${port}` });
+    });
+  });
+}
+
+async function launchBrowser() {
+  const candidates = [
+    () => chromium.launch({ headless: true }),
+    () => chromium.launch({ headless: true, channel: 'chrome' }),
+    () => chromium.launch({ headless: true, channel: 'msedge' }),
+  ];
+  for (const attempt of candidates) {
+    try {
+      return await attempt();
+    } catch {
+      // try next browser binary
+    }
+  }
+  return null;
 }
 
 const templatePath = path.join(distDir, 'index.html');
@@ -128,7 +195,7 @@ for (const post of blogPosts) {
   });
 }
 
-let htmlCount = 0;
+// Phase 1: Write head-prerendered HTML + sitemap.xml first
 for (const entry of allEntries) {
   const renderedHtml = injectMetaIntoHtml(templateHtml, entry.meta);
   if (entry.path === '/') {
@@ -138,7 +205,6 @@ for (const entry of allEntries) {
     fs.mkdirSync(outDir, { recursive: true });
     fs.writeFileSync(path.join(outDir, 'index.html'), renderedHtml, 'utf-8');
   }
-  htmlCount++;
 }
 
 const today = new Date().toISOString().split('T')[0];
@@ -158,6 +224,79 @@ const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
 ${urlNodes}
 </urlset>
 `;
-
 fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf-8');
-console.log(`SEO prerender complete: ${htmlCount} HTML routes + sitemap.xml generated.`);
+
+// Phase 2: Full-DOM prerendering via Playwright Chromium
+let domCount = 0;
+const browser = await launchBrowser();
+if (!browser) {
+  console.warn('Headless browser unavailable — completed <head> + JSON-LD prerender only.');
+} else {
+  const { server, baseUrl } = await startStaticServer(distDir);
+  try {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    // Block third-party scripts/fonts/media so static HTML stays clean and fast
+    await context.route('**/*', (route) => {
+      const url = route.request().url();
+      if (!url.startsWith(baseUrl)) {
+        return route.abort();
+      }
+      if (/\.(mp4|webm|pdf|woff2?)(\?|$)/i.test(url)) {
+        return route.abort();
+      }
+      return route.continue();
+    });
+
+    const CONCURRENCY = 6;
+    for (let i = 0; i < allEntries.length; i += CONCURRENCY) {
+      const batch = allEntries.slice(i, i + CONCURRENCY);
+      await Promise.all(
+        batch.map(async (entry) => {
+          const page = await context.newPage();
+          try {
+            await page.goto(`${baseUrl}${entry.path}`, {
+              waitUntil: 'domcontentloaded',
+              timeout: 20000,
+            });
+            await page.waitForFunction(
+              () => {
+                const root = document.getElementById('root');
+                if (!root || root.children.length === 0) return false;
+                const text = (root.textContent || '').trim();
+                return text.length > 0 && text !== 'Loading...';
+              },
+              { timeout: 15000 }
+            );
+            // Allow lazy chunks & effects a brief settle window
+            await page.waitForTimeout(200);
+            const rootHtml = await page.evaluate(() => {
+              const root = document.getElementById('root');
+              return root ? root.innerHTML : '';
+            });
+            if (rootHtml) {
+              const fullHtml = injectMetaIntoHtml(templateHtml, entry.meta, rootHtml);
+              const outFile =
+                entry.path === '/'
+                  ? templatePath
+                  : path.join(distDir, entry.path.replace(/^\//, ''), 'index.html');
+              fs.writeFileSync(outFile, fullHtml, 'utf-8');
+              domCount++;
+            }
+          } catch (err) {
+            console.warn(`DOM prerender skipped for ${entry.path}: ${err.message}`);
+          } finally {
+            await page.close();
+          }
+        })
+      );
+    }
+    await context.close();
+  } finally {
+    await browser.close();
+    server.close();
+  }
+}
+
+console.log(
+  `SEO prerender complete: ${allEntries.length} routes (${domCount} full-DOM rendered) + sitemap.xml generated.`
+);
