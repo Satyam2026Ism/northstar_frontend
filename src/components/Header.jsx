@@ -3,6 +3,7 @@ import logoImg from '../assets/Northstar-logo_webp_file-removebg-preview.webp'
 import { siteConfig } from '../siteConfig'
 import { fetchUpcomingProjects } from '../config/galleryApi'
 import { useModalLock } from '../utils/useModalLock'
+import { openScheduleVisitModal } from './ScheduleVisitModal'
 
 // Hierarchy data for Projects Dropdown
 const hydProjects = {
@@ -849,24 +850,24 @@ export default function Header() {
                 </div>
                 support@northstarhomes.in
               </a>
-              <a 
-                href={siteConfig.whatsappUrl} 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                onClick={() => setIsMobileMenuOpen(false)} 
-                className="w-full text-center bg-btn-bg text-btn-ink py-3.5 rounded-xl font-semibold text-[13px] tracking-[0.14em] uppercase shadow-md active:scale-[0.99] transition-transform"
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  openScheduleVisitModal();
+                }}
+                className="w-full text-center bg-btn-bg text-btn-ink py-3.5 rounded-xl font-semibold text-[13px] tracking-[0.14em] uppercase shadow-md active:scale-[0.99] transition-transform cursor-pointer"
               >
                 Schedule a Visit
-              </a>
+              </button>
             </div>
           </nav>
 
           {/* Right: Action CTA (Phone removed from here as it now lives in the super navbar) */}
           <div className="hidden min-[960px]:flex items-center justify-end min-w-[150px] lg:min-w-[200px]">
-            <a 
-              href={siteConfig.whatsappUrl} 
-              target="_blank" 
-              rel="noopener noreferrer" 
+            <button
+              type="button"
+              onClick={() => openScheduleVisitModal()}
               className={`inline-flex items-center justify-center px-6 py-2.5 rounded-full text-[13px] tracking-[0.14em] uppercase font-semibold transition-all duration-300 shadow-sm cursor-pointer whitespace-nowrap ${
                 isScrolled
                   ? 'bg-btn-bg text-btn-ink hover:bg-ink hover:shadow-md'
@@ -874,7 +875,7 @@ export default function Header() {
               }`}
             >
               Schedule Visit
-            </a>
+            </button>
           </div>
 
           {/* Mobile Hamburger Button */}

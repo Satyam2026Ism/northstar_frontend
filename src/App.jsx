@@ -17,6 +17,8 @@ import ProjectLogos from './components/ProjectLogos';
 import WhyNorthstar from './components/WhyNorthstar';
 import Testimonials from './components/Testimonials';
 import Footer from './components/Footer';
+import ScheduleVisitModal from './components/ScheduleVisitModal';
+import { siteConfig } from './siteConfig';
 import blogPosts from './data/blogPosts.json';
 import { resolveRoute, hashToCleanPath, buildRouteSeoMeta, applySeoMeta } from './utils/seo';
 
@@ -125,6 +127,10 @@ export default function App() {
   }, []);
 
   const route = resolveRoute(locationState.pathname, locationState.hash);
+  const activeProject =
+    route.view === 'project'
+      ? siteConfig.projects.find((p) => p.id === route.id) || { id: route.id, name: route.id }
+      : null;
 
   useEffect(() => {
     const isAdminRoute = route.view === 'admin';
@@ -209,6 +215,7 @@ export default function App() {
         <Header />
         <Suspense fallback={<PageFallback />}>{pageContent}</Suspense>
         <Footer />
+        <ScheduleVisitModal activeProject={activeProject} />
       </div>
     );
   }
@@ -234,6 +241,7 @@ export default function App() {
         <WhyNorthstar />
         <Testimonials />
         <Footer />
+        <ScheduleVisitModal activeProject={activeProject} />
       </div>
     </ReactLenis>
   );

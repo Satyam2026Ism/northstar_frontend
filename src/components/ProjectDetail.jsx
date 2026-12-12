@@ -5,6 +5,7 @@ import { siteConfig } from '../siteConfig';
 import AmenitiesOptionD from './AmenitiesOptionD';
 import ExploreExperience from './ExploreExperience';
 import { submitZohoLead } from '../config/zohoLead';
+import { openScheduleVisitModal } from './ScheduleVisitModal';
 import {
   fetchHiddenKeySet,
   fetchProjectMediaItems,
@@ -1083,6 +1084,22 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
 
               {/* Action Buttons: Call Us, Download Brochure, Schedule Site Visit */}
               <div className="space-y-4">
+                <button
+                  type="button"
+                  onClick={() => openScheduleVisitModal({ projectId: project.id, projectName: project.name })}
+                  className="w-full flex items-center gap-4 p-4 rounded-xl bg-accent/20 border border-accent/40 hover:bg-accent/30 transition-colors text-left cursor-pointer"
+                >
+                  <div className="w-10 h-10 rounded-full bg-accent flex items-center justify-center text-white shrink-0">
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p className="text-[11px] tracking-wider uppercase text-white/70">Guided Tour</p>
+                    <p className="text-[16px] font-medium text-white">Schedule Site Visit</p>
+                  </div>
+                </button>
+
                 <a 
                   href="tel:+918657553355" 
                   className="flex items-center gap-4 p-4 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors"

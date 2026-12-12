@@ -4,6 +4,7 @@ import logoImg from '../assets/Northstar-logo_webp_file-removebg-preview.webp'
 import credaiLogo from '../assets/credai-hyderabad.png'
 import ciiLogo from '../assets/cii-logo.webp'
 import { siteConfig } from '../siteConfig'
+import { openScheduleVisitModal } from './ScheduleVisitModal'
 import {
   getAboutCompanyTargetSection,
   isAboutCompanyHash,
@@ -296,14 +297,13 @@ export default function Footer() {
               <p className="text-[13px] font-light leading-relaxed mb-3.5 font-body text-[#8FA7BD]">
                 Arrange a walkthrough of our plots, villas, and masterplans.
               </p>
-              <a 
-                href={siteConfig.whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center w-full py-2.5 px-3.5 rounded-xl text-[11.5px] sm:text-[12px] font-semibold tracking-[0.12em] uppercase whitespace-nowrap transition-all shadow-sm bg-[#0B6FB5] text-white hover:bg-white hover:text-[#07294A]"
+              <button
+                type="button"
+                onClick={() => openScheduleVisitModal()}
+                className="inline-flex items-center justify-center w-full py-2.5 px-3.5 rounded-xl text-[11.5px] sm:text-[12px] font-semibold tracking-[0.12em] uppercase whitespace-nowrap transition-all shadow-sm bg-[#0B6FB5] text-white hover:bg-white hover:text-[#07294A] cursor-pointer"
               >
                 Schedule A Site Visit &rarr;
-              </a>
+              </button>
             </div>
           </div>
 
