@@ -274,7 +274,8 @@ if (!browser) {
               return root ? root.innerHTML : '';
             });
             if (rootHtml) {
-              const fullHtml = injectMetaIntoHtml(templateHtml, entry.meta, rootHtml);
+              const cleanRootHtml = rootHtml.split(baseUrl).join('');
+              const fullHtml = injectMetaIntoHtml(templateHtml, entry.meta, cleanRootHtml);
               const outFile =
                 entry.path === '/'
                   ? templatePath
