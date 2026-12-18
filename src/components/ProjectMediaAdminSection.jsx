@@ -1,4 +1,7 @@
+'use client';
+
 import React, { useState, useEffect, useRef } from 'react';
+import Link from 'next/link';
 import BuiltInCmsSection from './BuiltInCmsSection';
 import InlineDeleteButton from './InlineDeleteButton';
 import { projectsData } from '../data/projectsData';
@@ -516,12 +519,12 @@ export default function ProjectMediaAdminSection({ onStatusChange }) {
                       </div>
 
                       <div className="flex items-center justify-between pt-2 border-t border-line">
-                        <a
-                          href={`#project/${item.projectId}`}
+                        <Link
+                          href={`/project/${item.projectId}`}
                           className="text-[11px] text-[#0B6FB5] hover:underline"
                         >
                           Open Project →
-                        </a>
+                        </Link>
                         <div className="flex items-center gap-2">
                           <button
                             type="button"

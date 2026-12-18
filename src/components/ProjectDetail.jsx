@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { projectsData } from '../data/projectsData';
@@ -98,7 +100,8 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
 
   // URL generator for sharing direct access to brochure section
   const getShareableBrochureUrl = () => {
-    return `${window.location.origin}/project/${project.id}?tab=brochure`;
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://northstarhomes.in';
+  return `${origin}/project/${project.id}?tab=brochure`;
   };
 
   // Brochure share handlers

@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 export default function LifestyleSpotlight() {
   const amenities = [
     'Pocket Parks',
@@ -33,12 +35,12 @@ export default function LifestyleSpotlight() {
               </li>
             ))}
           </ul>
-          <a
-            href="#projects"
+          <Link
+            href="/#projects"
             className="inline-flex items-center justify-center border border-current min-h-12 px-8 py-4 text-[13px] tracking-[0.16em] uppercase"
           >
             See All Amenities
-          </a>
+          </Link>
         </div>
 
         <div className="flex-1 min-w-0 basis-[380px]">

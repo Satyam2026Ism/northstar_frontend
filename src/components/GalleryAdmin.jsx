@@ -1,5 +1,9 @@
+'use client';
+
 import React, { useState, useEffect, useRef } from 'react';
+import Link from 'next/link';
 import logoImg from '../assets/Northstar-logo_webp_file-removebg-preview.webp';
+import { assetSrc } from '../utils/assetSrc';
 import { galleryMedia } from '../data/galleryData';
 import BuiltInCmsSection from './BuiltInCmsSection';
 import InlineDeleteButton from './InlineDeleteButton';
@@ -30,63 +34,63 @@ const ADMIN_TABS = {
     id: 'gallery',
     label: 'Gallery Media',
     heading: 'Manage Gallery Categories & Images',
-    previewHref: '#gallery',
+    previewHref: '/gallery',
     previewLabel: 'View Live Gallery →',
   },
   timeline: {
     id: 'timeline',
     label: 'Timeline Years',
     heading: 'Manage Timeline Milestones',
-    previewHref: '#timeline',
+    previewHref: '/#timeline',
     previewLabel: 'View Live Timeline →',
   },
   blogs: {
     id: 'blogs',
     label: 'Blogs',
     heading: 'Manage Blog Articles',
-    previewHref: '#blogs',
+    previewHref: '/blogs',
     previewLabel: 'View Live Blogs →',
   },
   progress: {
     id: 'progress',
     label: 'Progress Photos',
     heading: 'Manage Project Progress Photos',
-    previewHref: '#project/sanctuary',
+    previewHref: '/project/sanctuary',
     previewLabel: 'View Project Page →',
   },
   projectMedia: {
     id: 'projectMedia',
     label: 'Project Media & Plans',
     heading: 'Manage Project Photos, Videos & Plans',
-    previewHref: '#project/sanctuary',
+    previewHref: '/project/sanctuary',
     previewLabel: 'View Project Page →',
   },
   careers: {
     id: 'careers',
     label: 'Careers',
     heading: 'Manage Career Openings',
-    previewHref: '#careers',
+    previewHref: '/careers',
     previewLabel: 'View Live Careers →',
   },
   awards: {
     id: 'awards',
     label: 'Awards',
     heading: 'Manage Awards & Recognitions',
-    previewHref: '#awards',
+    previewHref: '/awards',
     previewLabel: 'View Live Awards →',
   },
   testimonials: {
     id: 'testimonials',
     label: 'Testimonials',
     heading: 'Manage Customer Testimonials',
-    previewHref: '#testimonials',
+    previewHref: '/#testimonials',
     previewLabel: 'View Testimonials →',
   },
   extras: {
     id: 'extras',
     label: 'Upcoming & FAQs',
     heading: 'Manage Upcoming Projects & Company FAQs',
-    previewHref: '#faqs',
+    previewHref: '/about-company#faqs',
     previewLabel: 'View Live FAQs →',
   },
 };
@@ -321,13 +325,13 @@ export default function GalleryAdmin() {
       <header className="bg-[#07294A] text-white border-b border-white/10">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-10 py-4 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3 sm:gap-4">
-            <a href="#top" className="inline-block shrink-0">
+            <Link href="/" className="inline-block shrink-0">
               <img
-                src={logoImg}
+                src={assetSrc(logoImg)}
                 alt="Northstar Homes"
                 className="h-9 sm:h-10 w-auto object-contain brightness-0 invert"
               />
-            </a>
+            </Link>
             <div className="h-6 w-px bg-white/20" />
             <div>
               <span className="text-[10px] uppercase tracking-[0.22em] text-[#4FA3E3] font-semibold block">
@@ -340,12 +344,12 @@ export default function GalleryAdmin() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            <a
+            <Link
               href={activeTabMeta.previewHref}
               className="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[12px] tracking-[0.12em] uppercase font-medium transition-colors"
             >
               {activeTabMeta.previewLabel}
-            </a>
+            </Link>
             {admin && (
               <button
                 type="button"
@@ -375,7 +379,7 @@ export default function GalleryAdmin() {
               frontend to GoDaddy hosting, admin login and live uploads will activate here automatically.
             </p>
             <div className="p-4 rounded-xl bg-soft border border-line text-[13px] text-ink">
-              Existing built-in items on <a href="#gallery" className="text-accent font-semibold underline">#gallery</a>{' '}
+              Existing built-in items on <Link href="/gallery" className="text-accent font-semibold underline">/gallery</Link>{' '}
               continue displaying normally in the meantime.
             </div>
           </div>

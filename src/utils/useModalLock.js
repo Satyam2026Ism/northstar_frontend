@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect } from 'react';
 
 let activeOverlayCount = 0;

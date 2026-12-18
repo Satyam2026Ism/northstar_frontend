@@ -1,4 +1,8 @@
+'use client';
+
 import React, { useState } from 'react'
+import Link from 'next/link'
+import { assetSrc } from '../utils/assetSrc'
 import aboutImg from '../assets/hero-image-watermark-removed.webp'
 import ScrollReveal from './ScrollReveal'
 
@@ -16,7 +20,7 @@ export default function About() {
               {/* Changed group-hover to lg:group-hover to prevent ghost hovers on mobile */}
               <div className="relative aspect-square lg:aspect-[4/5] rounded-2xl overflow-hidden shadow-xl border border-line group">
                 <img 
-                  src={aboutImg} 
+                  src={assetSrc(aboutImg)} 
                   alt="About Northstar Homes" 
                   className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 lg:group-hover:scale-105"
                 />
@@ -76,12 +80,12 @@ export default function About() {
                 
                 <ScrollReveal delay={0.6}>
                   <div className="mt-8 md:mt-0">
-                    <a
-                      href="#about-company"
+                    <Link
+                      href="/about-company"
                       className="inline-flex items-center justify-center px-8 py-3 text-[13px] tracking-[0.2em] uppercase font-nav font-medium text-ink border border-ink/30 hover:border-accent hover:text-accent rounded-full transition-all duration-300"
                     >
                       Know More
-                    </a>
+                    </Link>
                   </div>
                 </ScrollReveal>
               </div>

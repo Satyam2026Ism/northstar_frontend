@@ -1,4 +1,7 @@
+'use client';
+
 import React, { useEffect, useState } from 'react';
+import { assetSrc } from '../utils/assetSrc';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useModalLock } from '../utils/useModalLock';
 
@@ -106,7 +109,7 @@ function MemberCard({ member, idx, onClick, isClickable }) {
       {/* Square aspect ratio, grayscale portrait (with subtle hover color reveal & hover zoom) */}
       <div className="relative aspect-square w-full bg-[#EAEAEA] overflow-hidden mb-4 rounded-sm">
         <img
-          src={member.image}
+          src={assetSrc(member.image)}
           alt={member.name}
           className="w-full h-full object-cover object-top grayscale group-hover:grayscale-0 transition-all duration-500 group-hover:scale-105"
         />
@@ -146,7 +149,7 @@ export default function Leadership() {
       {/* ── Full-Bleed Pure Hero Image (No Text Overlay, Entire Team Visible) ── */}
       <section className="relative w-full h-[65vh] sm:h-[82vh] lg:h-[92vh] bg-[#07294A] overflow-hidden mb-16 sm:mb-24">
         <img
-          src={teamHeroImg}
+          src={assetSrc(teamHeroImg)}
           alt="Northstar Homes Leadership and Team"
           className="w-full h-full object-cover object-[50%_72%]"
         />
@@ -256,7 +259,7 @@ export default function Leadership() {
                 {/* Left Portrait Photo */}
                 <div className="md:col-span-2 w-full aspect-square bg-[#EAEAEA] overflow-hidden rounded-sm">
                   <img
-                    src={activeLeader.image}
+                    src={assetSrc(activeLeader.image)}
                     alt={activeLeader.name}
                     className="w-full h-full object-cover object-top grayscale"
                   />

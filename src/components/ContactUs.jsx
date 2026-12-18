@@ -1,4 +1,7 @@
+'use client';
+
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { submitApiForm } from '../config/galleryApi';
 import { submitZohoLead } from '../config/zohoLead';
@@ -221,9 +224,9 @@ export default function ContactUs({ type = 'general' }) {
         <div className="max-w-[1120px] mx-auto px-6 sm:px-8 relative z-10 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 text-[11px] sm:text-[12px] tracking-[0.2em] uppercase font-body font-semibold text-muted mb-2">
-              <a href="#top" className="hover:text-ink transition-colors">Home</a>
+              <Link href="/" className="hover:text-ink transition-colors">Home</Link>
               <span>/</span>
-              <a href="#contact" className="hover:text-ink transition-colors">Contact</a>
+              <Link href="/contact" className="hover:text-ink transition-colors">Contact</Link>
               <span>/</span>
               <span className="text-accent font-medium">{config.label}</span>
             </div>

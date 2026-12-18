@@ -1,8 +1,18 @@
+'use client';
+
 import React, { useState, useEffect, useMemo } from 'react';
+import Link from 'next/link';
 import { useBlogPosts } from '../utils/useBlogPosts';
 
-export default function BlogPost({ slug }) {
-  const { posts: blogPosts, loadingCms } = useBlogPosts();
+export default function BlogPost({
+  slug,
+  initialPost = null,
+  initialPrevPost = null,
+  initialNextPost = null,
+}) {
+  const { posts: blogPosts, loadingCms } = useBlogPosts(
+    initialPost ? [initialPost] : null
+  );
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -13,6 +23,16 @@ export default function BlogPost({ slug }) {
 
   // Find post by slug or index
   const { post, prevPost, nextPost, matchedExact } = useMemo(() => {
+    if (initialPost && (initialPost.slug === slug || String(initialPost.id) === String(slug))) {
+      const cmsOverride = blogPosts.find((p) => p.isCms && p.slug === slug);
+      return {
+        post: cmsOverride || initialPost,
+        prevPost: initialPrevPost,
+        nextPost: initialNextPost,
+        matchedExact: true,
+      };
+    }
+
     const index = blogPosts.findIndex(
       (p) => p.slug === slug || String(p.id) === String(slug)
     );
@@ -30,7 +50,7 @@ export default function BlogPost({ slug }) {
       nextPost: index < blogPosts.length - 1 ? blogPosts[index + 1] : null,
       matchedExact: true,
     };
-  }, [blogPosts, slug]);
+  }, [blogPosts, slug, initialPost, initialPrevPost, initialNextPost]);
 
   // Compute estimated reading time
   const readTime = useMemo(() => {
@@ -62,12 +82,12 @@ export default function BlogPost({ slug }) {
       <main className="min-h-screen bg-[#F9FBFC] pt-32 pb-20 px-6 text-center">
         <h1 className="text-3xl font-heading text-ink mb-4">Post Not Found</h1>
         <p className="text-muted mb-8">The requested blog article could not be found.</p>
-        <a
-          href="#blogs"
+        <Link
+          href="/blogs"
           className="inline-block px-8 py-3 bg-accent text-white text-sm uppercase tracking-wider font-semibold rounded-full hover:bg-[#084E82] transition-colors"
         >
           View All Blogs
-        </a>
+        </Link>
       </main>
     );
   }
@@ -81,24 +101,24 @@ export default function BlogPost({ slug }) {
       <nav aria-label="Breadcrumb" className="bg-white border-b border-line text-ink pt-28 sm:pt-32 pb-4 sm:pb-5">
         <div className="max-w-[1240px] mx-auto px-6 sm:px-10 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-2 text-[11px] sm:text-[12px] tracking-[0.18em] uppercase font-body font-semibold text-muted">
-            <a href="#top" className="hover:text-ink transition-colors">Home</a>
+            <Link href="/" className="hover:text-ink transition-colors">Home</Link>
             <span className="opacity-60">/</span>
-            <a href="#blogs" className="hover:text-ink transition-colors">Blogs</a>
+            <Link href="/blogs" className="hover:text-ink transition-colors">Blogs</Link>
             <span className="opacity-60">/</span>
             <span className="text-accent truncate max-w-[200px] sm:max-w-[420px]">
               {post.title}
             </span>
           </div>
 
-          <a
-            href="#blogs"
+          <Link
+            href="/blogs"
             className="inline-flex items-center gap-2 text-[12px] uppercase tracking-[0.14em] font-semibold text-muted hover:text-accent transition-colors"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
             </svg>
             Back to All Articles
-          </a>
+          </Link>
         </div>
       </nav>
 
@@ -184,8 +204,8 @@ export default function BlogPost({ slug }) {
         {/* Next / Previous Post Navigation */}
         <div className="mt-16 pt-8 border-t border-line flex flex-col sm:flex-row justify-between items-stretch gap-6">
           {prevPost ? (
-            <a
-              href={`#blog/${prevPost.slug}`}
+            <Link
+              href={`/blog/${prevPost.slug}`}
               className="flex-1 p-5 rounded-xl border border-line bg-[#F9FBFC] hover:border-accent hover:bg-white transition-all group"
             >
               <span className="block text-[11px] tracking-[0.16em] uppercase font-semibold text-muted mb-1 group-hover:text-accent">
@@ -194,12 +214,12 @@ export default function BlogPost({ slug }) {
               <span className="text-[15px] font-heading font-medium text-ink line-clamp-2">
                 {prevPost.title}
               </span>
-            </a>
+            </Link>
           ) : <div className="flex-1" />}
 
           {nextPost && (
-            <a
-              href={`#blog/${nextPost.slug}`}
+            <Link
+              href={`/blog/${nextPost.slug}`}
               className="flex-1 p-5 rounded-xl border border-line bg-[#F9FBFC] hover:border-accent hover:bg-white transition-all text-right group"
             >
               <span className="block text-[11px] tracking-[0.16em] uppercase font-semibold text-muted mb-1 group-hover:text-accent">
@@ -208,7 +228,7 @@ export default function BlogPost({ slug }) {
               <span className="text-[15px] font-heading font-medium text-ink line-clamp-2">
                 {nextPost.title}
               </span>
-            </a>
+            </Link>
           )}
         </div>
 

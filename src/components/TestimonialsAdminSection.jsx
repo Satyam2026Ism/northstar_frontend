@@ -1,4 +1,7 @@
+'use client';
+
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { builtInAllTestimonials } from '../data/testimonialsData';
 import BuiltInCmsSection from './BuiltInCmsSection';
 import InlineDeleteButton from './InlineDeleteButton';
@@ -338,9 +341,9 @@ export default function TestimonialsAdminSection({ onStatusChange }) {
                 New reviews prepend cleanly into Home & About Company homeowner grids.
               </p>
             </div>
-            <a href="#testimonials" className="text-[12px] text-[#0B6FB5] hover:underline">
+            <Link href="/#testimonials" className="text-[12px] text-[#0B6FB5] hover:underline">
               Open Testimonials →
-            </a>
+            </Link>
           </div>
 
           {loading ? (

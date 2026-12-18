@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { fetchCareerOpenings, fetchHiddenKeySet, submitApiForm } from '../config/galleryApi';

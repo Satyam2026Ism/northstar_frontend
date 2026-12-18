@@ -1,41 +1,57 @@
+'use client';
+
 import React, { useState, useEffect, useRef } from 'react'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { assetSrc } from '../utils/assetSrc'
 import logoImg from '../assets/Northstar-logo_webp_file-removebg-preview.webp'
 import { siteConfig } from '../siteConfig'
 import { fetchUpcomingProjects } from '../config/galleryApi'
 import { useModalLock } from '../utils/useModalLock'
 import { openScheduleVisitModal } from './ScheduleVisitModal'
 
+function resolveHeaderHref(href) {
+  const val = String(href || '').trim();
+  if (!val) return '/contact';
+  if (/^https?:\/\//i.test(val)) return val;
+  if (val === '#top' || val === '#') return '/';
+  if (val.startsWith('#')) return `/${val.slice(1)}`;
+  return val;
+}
+
 // Hierarchy data for Projects Dropdown
 const hydProjects = {
   ongoing: [
-    { name: 'Allura', href: '#project/allura' },
-    { name: 'SP Palacio', href: '#project/sp-palacio' },
-    { name: 'Sanctuary', href: '#project/sanctuary' }
+    { name: 'Allura', href: '/project/allura' },
+    { name: 'SP Palacio', href: '/project/sp-palacio' },
+    { name: 'Sanctuary', href: '/project/sanctuary' }
   ],
   upcoming: [],
   completed: [
-    { name: 'Airport Boulevard', href: '#project/airport-boulevard' },
-    { name: 'AMG Plaza', href: '#project/amg-plaza' },
-    { name: 'District 1', href: '#project/district-1' },
-    { name: 'Garden Suites', href: '#project/garden-suites' },
-    { name: 'Hillside', href: '#project/hillside' },
-    { name: 'Leela', href: '#project/leela' },
-    { name: 'Veda', href: '#project/veda' }
+    { name: 'Airport Boulevard', href: '/project/airport-boulevard' },
+    { name: 'AMG Plaza', href: '/project/amg-plaza' },
+    { name: 'District 1', href: '/project/district-1' },
+    { name: 'Garden Suites', href: '/project/garden-suites' },
+    { name: 'Hillside', href: '/project/hillside' },
+    { name: 'Leela', href: '/project/leela' },
+    { name: 'Veda', href: '/project/veda' }
   ]
 };
 
 const vizagProjects = {
   ongoing: [
-    { name: 'Park Avenue', href: '#project/park-avenue' },
-    { name: 'Golden Valley', href: '#project/golden-valley' }
+    { name: 'Park Avenue', href: '/project/park-avenue' },
+    { name: 'Golden Valley', href: '/project/golden-valley' }
   ],
   upcoming: [],
   completed: [
-    { name: 'Eden Gardens', href: '#project/eden-gardens' }
+    { name: 'Eden Gardens', href: '/project/eden-gardens' }
   ]
 };
 
 export default function Header() {
+  const pathname = usePathname();
+  const [prevPathname, setPrevPathname] = useState(pathname);
   const headerRef = useRef(null);
   const [isScrolled, setIsScrolled] = useState(false);
   const [showSuperNav, setShowSuperNav] = useState(false);
@@ -149,7 +165,15 @@ export default function Header() {
     };
   }, []);
 
-  const handleNavClick = (e, targetHash) => {
+  // Close open dropdowns / mobile drawer whenever the route changes
+  if (prevPathname !== pathname) {
+    setPrevPathname(pathname);
+    setActiveDesktopMenu(null);
+    setIsMobileMenuOpen(false);
+    setMobileOpenSection(null);
+  }
+
+  const handleNavClick = (e, targetHref) => {
     setActiveDesktopMenu(null);
     setIsMobileMenuOpen(false);
     setMobileOpenSection(null);
@@ -162,7 +186,7 @@ export default function Header() {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
-    if (targetHash && window.location.hash === targetHash) {
+    if (targetHref && pathname === targetHref) {
       e.preventDefault();
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     }
@@ -308,20 +332,20 @@ export default function Header() {
           
           {/* Left: Brand Logo */}
           <div className="relative z-50 flex items-center min-w-[150px] lg:min-w-[200px]">
-            <a
-              href="#top"
+            <Link
+              href="/"
               aria-label="Northstar Homes, home"
               className="flex items-center transition-transform hover:scale-[1.02] z-50"
-              onClick={(e) => handleNavClick(e, '#top')}
+              onClick={(e) => handleNavClick(e, '/')}
             >
               <img 
-                src={logoImg} 
+                src={assetSrc(logoImg)} 
                 alt="Northstar Homes Logo" 
                 className={`h-11 sm:h-12 w-auto object-contain transition-all duration-500 ${
                   isScrolled || isMobileMenuOpen ? '' : 'drop-shadow-[0_2px_8px_rgba(255,255,255,0.7)]'
                 }`} 
               />
-            </a>
+            </Link>
           </div>
 
           {/* Center: Desktop Navigation */}
@@ -351,27 +375,27 @@ export default function Header() {
               </button>
               <div className={getDropdownPanelClass('about')}>
                 <div className="w-[200px] max-[959px]:w-full bg-[#07294A]/98 backdrop-blur-xl rounded-[20px] p-2 border border-white/10 shadow-[0_25px_50px_rgba(0,0,0,0.5)] normal-case tracking-normal flex flex-col text-white font-nav">
-                  <a 
-                    href="#about-company" 
-                    onClick={(e) => handleNavClick(e, '#about-company')} 
+                  <Link 
+                    href="/about-company" 
+                    onClick={(e) => handleNavClick(e, '/about-company')} 
                     className="px-4 py-2.5 text-[14px] font-nav font-medium text-white/90 hover:text-white hover:bg-white/[0.08] rounded-[10px] transition-all block cursor-pointer border-b border-white/[0.08]"
                   >
                     Company
-                  </a>
-                  <a 
-                    href="#leadership" 
-                    onClick={(e) => handleNavClick(e, '#leadership')} 
+                  </Link>
+                  <Link 
+                    href="/leadership" 
+                    onClick={(e) => handleNavClick(e, '/leadership')} 
                     className="px-4 py-2.5 text-[14px] font-nav font-medium text-white/90 hover:text-white hover:bg-white/[0.08] rounded-[10px] transition-all block cursor-pointer border-b border-white/[0.08]"
                   >
                     Leadership
-                  </a>
-                  <a 
-                    href="#awards" 
-                    onClick={(e) => handleNavClick(e, '#awards')} 
+                  </Link>
+                  <Link 
+                    href="/awards" 
+                    onClick={(e) => handleNavClick(e, '/awards')} 
                     className="px-4 py-2.5 text-[14px] font-nav font-medium text-white/90 hover:text-white hover:bg-white/[0.08] rounded-[10px] transition-all block cursor-pointer"
                   >
                     Awards
-                  </a>
+                  </Link>
                 </div>
               </div>
             </div>
@@ -438,14 +462,14 @@ export default function Header() {
                         {/* Ongoing Projects list */}
                         <div className="flex flex-col space-y-0.5">
                           {hydProjects.ongoing.map((proj) => (
-                            <a
+                            <Link
                               key={proj.name}
                               href={proj.href}
                               onClick={(e) => handleNavClick(e, proj.href)}
                               className="px-2.5 py-1.5 text-[14px] font-body font-medium text-white/90 hover:text-white hover:translate-x-1 transition-all block cursor-pointer rounded-lg hover:bg-white/[0.08]"
                             >
                               {proj.name}
-                            </a>
+                            </Link>
                           ))}
                         </div>
 
@@ -488,16 +512,19 @@ export default function Header() {
                           {showUpcomingHyd && (
                             <div className="pl-3 pr-2 py-1.5 flex flex-col border-l border-white/15 ml-2 mt-1">
                               {upcomingHyd.length > 0 ? (
-                                upcomingHyd.map((proj) => (
-                                  <a
-                                    key={proj.id || proj.name}
-                                    href={proj.href}
-                                    onClick={(e) => handleNavClick(e, proj.href)}
-                                    className="py-1 px-2 text-[13px] font-body text-white/80 hover:text-white transition-all block cursor-pointer rounded-lg hover:bg-white/[0.05]"
-                                  >
-                                    {proj.name}
-                                  </a>
-                                ))
+                                upcomingHyd.map((proj) => {
+                                  const targetHref = resolveHeaderHref(proj.href);
+                                  return (
+                                    <Link
+                                      key={proj.id || proj.name}
+                                      href={targetHref}
+                                      onClick={(e) => handleNavClick(e, targetHref)}
+                                      className="py-1 px-2 text-[13px] font-body text-white/80 hover:text-white transition-all block cursor-pointer rounded-lg hover:bg-white/[0.05]"
+                                    >
+                                      {proj.name}
+                                    </Link>
+                                  );
+                                })
                               ) : (
                                 <div className="py-1.5 px-2.5 text-[12px] italic text-white/60 flex items-center gap-1.5 bg-white/[0.04] rounded-lg">
                                   <span className="w-1.5 h-1.5 rounded-full bg-[#E5A93C] animate-pulse"></span>
@@ -547,14 +574,14 @@ export default function Header() {
                           {showCompletedHyd && (
                             <div className="pl-3 pr-1 py-1 flex flex-col space-y-0.5 border-l border-white/15 ml-2 mt-1">
                               {hydProjects.completed.map((proj) => (
-                                <a
+                                <Link
                                   key={proj.name}
                                   href={proj.href}
                                   onClick={(e) => handleNavClick(e, proj.href)}
                                   className="py-1 px-2.5 text-[13px] font-body text-white/80 hover:text-white hover:translate-x-1 transition-all block cursor-pointer rounded-lg hover:bg-white/[0.05]"
                                 >
                                   {proj.name}
-                                </a>
+                                </Link>
                               ))}
                             </div>
                           )}
@@ -611,14 +638,14 @@ export default function Header() {
                         {/* Ongoing Projects list */}
                         <div className="flex flex-col space-y-0.5">
                           {vizagProjects.ongoing.map((proj) => (
-                            <a
+                            <Link
                               key={proj.name}
                               href={proj.href}
                               onClick={(e) => handleNavClick(e, proj.href)}
                               className="px-2.5 py-1.5 text-[14px] font-body font-medium text-white/90 hover:text-white hover:translate-x-1 transition-all block cursor-pointer rounded-lg hover:bg-white/[0.08]"
                             >
                               {proj.name}
-                            </a>
+                            </Link>
                           ))}
                         </div>
 
@@ -661,16 +688,19 @@ export default function Header() {
                           {showUpcomingVizag && (
                             <div className="pl-3 pr-2 py-1.5 flex flex-col border-l border-white/15 ml-2 mt-1">
                               {upcomingVizag.length > 0 ? (
-                                upcomingVizag.map((proj) => (
-                                  <a
-                                    key={proj.id || proj.name}
-                                    href={proj.href}
-                                    onClick={(e) => handleNavClick(e, proj.href)}
-                                    className="py-1 px-2 text-[13px] font-body text-white/80 hover:text-white transition-all block cursor-pointer rounded-lg hover:bg-white/[0.05]"
-                                  >
-                                    {proj.name}
-                                  </a>
-                                ))
+                                upcomingVizag.map((proj) => {
+                                  const targetHref = resolveHeaderHref(proj.href);
+                                  return (
+                                    <Link
+                                      key={proj.id || proj.name}
+                                      href={targetHref}
+                                      onClick={(e) => handleNavClick(e, targetHref)}
+                                      className="py-1 px-2 text-[13px] font-body text-white/80 hover:text-white transition-all block cursor-pointer rounded-lg hover:bg-white/[0.05]"
+                                    >
+                                      {proj.name}
+                                    </Link>
+                                  );
+                                })
                               ) : (
                                 <div className="py-1.5 px-2.5 text-[12px] italic text-white/60 flex items-center gap-1.5 bg-white/[0.04] rounded-lg">
                                   <span className="w-1.5 h-1.5 rounded-full bg-[#E5A93C] animate-pulse"></span>
@@ -720,14 +750,14 @@ export default function Header() {
                           {showCompletedVizag && (
                             <div className="pl-3 pr-1 py-1 flex flex-col space-y-0.5 border-l border-white/10 ml-2 mt-1">
                               {vizagProjects.completed.map((proj) => (
-                                <a
+                                <Link
                                   key={proj.name}
                                   href={proj.href}
                                   onClick={(e) => handleNavClick(e, proj.href)}
                                   className="py-1 px-2.5 text-[13px] font-body text-white/80 hover:text-white hover:translate-x-1 transition-all block cursor-pointer rounded-lg hover:bg-white/[0.05]"
                                 >
                                   {proj.name}
-                                </a>
+                                </Link>
                               ))}
                             </div>
                           )}
@@ -757,45 +787,45 @@ export default function Header() {
               <div className={getDropdownPanelClass('resources')}>
                 <div className="w-[230px] max-[959px]:w-full bg-[#07294A]/98 backdrop-blur-xl rounded-[20px] p-2 border border-white/10 shadow-[0_25px_50px_rgba(0,0,0,0.5)] normal-case tracking-normal flex flex-col text-white">
                   {[
-                    { label: 'Blogs', href: '#blogs' },
-                    { label: 'Gallery', href: '#gallery' },
-                    { label: 'EMI Calculator', href: '#emi-calculator' },
-                    { label: 'Home Loan Guide', href: '#home-loan-guide' },
-                    { label: 'NRI Guide', href: '#nri-guide' }
+                    { label: 'Blogs', href: '/blogs' },
+                    { label: 'Gallery', href: '/gallery' },
+                    { label: 'EMI Calculator', href: '/emi-calculator' },
+                    { label: 'Home Loan Guide', href: '/home-loan-guide' },
+                    { label: 'NRI Guide', href: '/nri-guide' }
                   ].map((item) => (
-                    <a 
+                    <Link 
                       key={item.label} 
                       href={item.href} 
                       onClick={(e) => handleNavClick(e, item.href)} 
                       className="px-4 py-2.5 text-[14px] font-nav font-medium text-white/90 hover:text-white hover:bg-white/[0.08] rounded-[10px] transition-all block cursor-pointer border-b border-white/[0.08] last:border-b-0"
                     >
                       {item.label}
-                    </a>
+                    </Link>
                   ))}
                 </div>
               </div>
             </div>
 
             {/* 4. Career */}
-            <a 
-              href="#careers" 
-              onClick={(e) => handleNavClick(e, '#careers')} 
+            <Link 
+              href="/careers" 
+              onClick={(e) => handleNavClick(e, '/careers')} 
               className="py-2 hover:text-accent transition-colors max-[959px]:block max-[959px]:w-full max-[959px]:border-b max-[959px]:border-line max-[959px]:pb-3 whitespace-nowrap"
             >
               Career
-            </a>
+            </Link>
 
             {/* 5. Contact Us Dropdown (Exact 4 options from screenshot) */}
             <div className="relative" {...getDesktopMenuHandlers('contact')}>
-              <a 
-                href="#contact" 
+              <Link 
+                href="/contact" 
                 aria-expanded={activeDesktopMenu === 'contact' || mobileOpenSection === 'contact'}
                 onClick={(e) => {
                   if (window.innerWidth < 960) {
                     e.preventDefault();
                     toggleMobileSection('contact');
                   } else {
-                    handleNavClick(e, '#contact');
+                    handleNavClick(e, '/contact');
                   }
                 }}
                 className="flex items-center gap-1.5 uppercase outline-none py-2 hover:text-accent transition-colors cursor-pointer max-[959px]:w-full max-[959px]:justify-between max-[959px]:border-b max-[959px]:border-line max-[959px]:pb-3 whitespace-nowrap"
@@ -804,23 +834,23 @@ export default function Header() {
                 <svg className={getChevronClass('contact')} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M19 9l-7 7-7-7" />
                 </svg>
-              </a>
+              </Link>
               <div className={getDropdownPanelClass('contact', 'min-[960px]:right-0')}>
                 <div className="w-[280px] max-[959px]:w-full bg-[#07294A]/98 backdrop-blur-xl rounded-[20px] p-2 border border-white/10 shadow-[0_25px_50px_rgba(0,0,0,0.5)] normal-case tracking-normal flex flex-col text-white">
                   {[
-                    { label: 'General Enquiry', href: '#contact' },
-                    { label: 'Channel Partner', href: '#contact/channel-partner' },
-                    { label: 'Land Owner/Joint Development', href: '#contact/land-owner' },
-                    { label: 'Vendor / Contractor Enquiry', href: '#contact/vendor' }
+                    { label: 'General Enquiry', href: '/contact' },
+                    { label: 'Channel Partner', href: '/contact/channel-partner' },
+                    { label: 'Land Owner/Joint Development', href: '/contact/land-owner' },
+                    { label: 'Vendor / Contractor Enquiry', href: '/contact/vendor' }
                   ].map((item) => (
-                    <a 
+                    <Link 
                       key={item.label} 
                       href={item.href} 
                       onClick={(e) => handleNavClick(e, item.href)} 
                       className="px-4 py-2.5 text-[14px] font-nav font-medium text-white/90 hover:text-white hover:bg-white/[0.08] rounded-[10px] transition-all block cursor-pointer border-b border-white/[0.08] last:border-b-0"
                     >
                       {item.label}
-                    </a>
+                    </Link>
                   ))}
                 </div>
               </div>

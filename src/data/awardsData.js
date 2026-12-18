@@ -1,3 +1,4 @@
+import { assetSrc } from '../utils/assetSrc';
 import youngAchieverImg from '../assets/awards/young-achiever-award.jpg';
 import timesDistrict1Img from '../assets/awards/times-realty-icons-district1.jpg';
 import timesHillsideImg from '../assets/awards/times-realty-icons-hillside.jpeg';
@@ -6,7 +7,7 @@ import bestDesignAptImg from '../assets/awards/best-design-apartment.jpg';
 import upcomingVillaImg from '../assets/awards/upcomingultra-luxuryvilla.jpeg';
 import emergingDevImg from '../assets/awards/emerging-developer.jpg';
 
-export const builtInAwards = [
+const rawBuiltInAwards = [
   {
     id: 1,
     year: '2017',
@@ -64,3 +65,8 @@ export const builtInAwards = [
     image: emergingDevImg,
   },
 ];
+
+export const builtInAwards = rawBuiltInAwards.map((item) => ({
+  ...item,
+  image: assetSrc(item.image),
+}));

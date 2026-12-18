@@ -1,6 +1,9 @@
+'use client';
+
 import React, { useState, useEffect, useMemo } from 'react';
+import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import heroVideo from '../assets/hero video eden without eden logo.mp4';
+import { assetSrc, HERO_VIDEO_URL } from '../utils/assetSrc';
 import { useTestimonials } from '../utils/useTestimonials';
 import { fetchFaqs, fetchHiddenKeySet } from '../config/galleryApi';
 import { builtInFaqs } from '../data/faqsData';
@@ -90,7 +93,7 @@ export default function AboutCompany({ targetSection = null }) {
         {/* Ambient video background */}
         <div className="absolute inset-0 opacity-40">
           <video
-            src={heroVideo}
+            src={HERO_VIDEO_URL}
             autoPlay
             loop
             muted
@@ -105,7 +108,7 @@ export default function AboutCompany({ targetSection = null }) {
         <div className="max-w-[1360px] mx-auto px-6 lg:px-12 py-24 relative z-20 w-full">
           {/* Breadcrumb Navigation */}
           <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-[12.5px] sm:text-[13.5px] tracking-[0.24em] uppercase font-nav font-semibold mb-8 text-[#C7DCED]">
-            <a href="#top" className="hover:text-white transition-colors">Home</a>
+            <Link href="/" className="hover:text-white transition-colors">Home</Link>
             <span>/</span>
             <span className="text-white">About Us</span>
             <span>/</span>
@@ -162,7 +165,7 @@ export default function AboutCompany({ targetSection = null }) {
             <div className="lg:col-span-7">
               <div className="relative aspect-[16/10] w-full rounded-sm overflow-hidden shadow-2xl border border-[#E5E0D8] group">
                 <img
-                  src={imgAllura}
+                  src={assetSrc(imgAllura)}
                   alt="Northstar Architecture"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                 />
@@ -185,7 +188,7 @@ export default function AboutCompany({ targetSection = null }) {
             <div className="group cursor-pointer">
               <div className="relative aspect-[4/3] rounded-sm overflow-hidden mb-4 border border-[#E5E0D8]">
                 <img
-                  src={imgSpPalacio}
+                  src={assetSrc(imgSpPalacio)}
                   alt="SP Palacio"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
@@ -201,7 +204,7 @@ export default function AboutCompany({ targetSection = null }) {
             <div className="group cursor-pointer">
               <div className="relative aspect-[4/3] rounded-sm overflow-hidden mb-4 border border-[#E5E0D8]">
                 <img
-                  src={imgSanctuary}
+                  src={assetSrc(imgSanctuary)}
                   alt="Sanctuary"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
@@ -217,7 +220,7 @@ export default function AboutCompany({ targetSection = null }) {
             <div className="group cursor-pointer">
               <div className="relative aspect-[4/3] rounded-sm overflow-hidden mb-4 border border-[#E5E0D8]">
                 <img
-                  src={imgParkAvenue}
+                  src={assetSrc(imgParkAvenue)}
                   alt="Park Avenue"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
@@ -287,14 +290,14 @@ export default function AboutCompany({ targetSection = null }) {
               <div className="space-y-4">
                 <div className="aspect-[4/5] rounded-sm overflow-hidden border border-[#E5E0D8]">
                   <img
-                    src={imgHouse}
+                    src={assetSrc(imgHouse)}
                     alt="Interior Luxury"
                     className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
                   />
                 </div>
                 <div className="aspect-[4/3] rounded-sm overflow-hidden border border-[#E5E0D8]">
                   <img
-                    src={imgDistrict1}
+                    src={assetSrc(imgDistrict1)}
                     alt="District 1 Facade"
                     className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
                   />
@@ -303,14 +306,14 @@ export default function AboutCompany({ targetSection = null }) {
               <div className="space-y-4 pt-8">
                 <div className="aspect-[4/3] rounded-sm overflow-hidden border border-[#E5E0D8]">
                   <img
-                    src={imgHeaderside}
+                    src={assetSrc(imgHeaderside)}
                     alt="Clubhouse Lounge"
                     className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
                   />
                 </div>
                 <div className="aspect-[4/5] rounded-sm overflow-hidden border border-[#E5E0D8]">
                   <img
-                    src={imgHillside}
+                    src={assetSrc(imgHillside)}
                     alt="Hillside Villa"
                     className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
                   />
@@ -439,7 +442,7 @@ export default function AboutCompany({ targetSection = null }) {
             >
               <div className="relative aspect-[16/10] bg-slate-100 overflow-hidden">
                 <img
-                  src={imgEdenGardens}
+                  src={assetSrc(imgEdenGardens)}
                   alt="Dream"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
@@ -469,7 +472,7 @@ export default function AboutCompany({ targetSection = null }) {
             >
               <div className="relative aspect-[16/10] bg-slate-100 overflow-hidden">
                 <img
-                  src={imgGardenSuites}
+                  src={assetSrc(imgGardenSuites)}
                   alt="Discover"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
@@ -499,7 +502,7 @@ export default function AboutCompany({ targetSection = null }) {
             >
               <div className="relative aspect-[16/10] bg-slate-100 overflow-hidden">
                 <img
-                  src={imgWeAlways}
+                  src={assetSrc(imgWeAlways)}
                   alt="Dwell"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />

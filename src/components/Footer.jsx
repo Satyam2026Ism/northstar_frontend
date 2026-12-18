@@ -1,60 +1,58 @@
+'use client';
+
 import React from 'react'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { useLenis } from 'lenis/react'
+import { assetSrc } from '../utils/assetSrc'
 import logoImg from '../assets/Northstar-logo_webp_file-removebg-preview.webp'
 import credaiLogo from '../assets/credai-hyderabad.png'
 import ciiLogo from '../assets/cii-logo.webp'
 import { siteConfig } from '../siteConfig'
 import { openScheduleVisitModal } from './ScheduleVisitModal'
-import {
-  getAboutCompanyTargetSection,
-  isAboutCompanyHash,
-  isDedicatedPageHash,
-  isSectionHash,
-  scrollToSectionById,
-  scrollToTopInstant,
-} from '../utils/hashNavigation'
+import { scrollToSectionById, scrollToTopInstant } from '../utils/hashNavigation'
 
 // Developments directory data
 const addressesData = [
-  { name: 'Sanctuary', location: 'Plots & Villas · Tukkuguda', href: '#project/sanctuary' },
-  { name: 'SP Palacio', location: 'Luxury Villas · South Hyderabad', href: '#project/sp-palacio' },
-  { name: 'Allura', location: 'Gated Community · South Hyderabad', href: '#project/allura' },
-  { name: 'Park Avenue', location: 'Premium Residences · Vizag', href: '#project/park-avenue' },
-  { name: 'Golden Valley', location: 'Plotted Community · Vizag', href: '#project/golden-valley' },
-  { name: 'Eden Gardens', location: 'Completed Community · Vizag', href: '#project/eden-gardens' },
+  { name: 'Sanctuary', location: 'Plots & Villas · Tukkuguda', href: '/project/sanctuary' },
+  { name: 'SP Palacio', location: 'Luxury Villas · South Hyderabad', href: '/project/sp-palacio' },
+  { name: 'Allura', location: 'Gated Community · South Hyderabad', href: '/project/allura' },
+  { name: 'Park Avenue', location: 'Premium Residences · Vizag', href: '/project/park-avenue' },
+  { name: 'Golden Valley', location: 'Plotted Community · Vizag', href: '/project/golden-valley' },
+  { name: 'Eden Gardens', location: 'Completed Community · Vizag', href: '/project/eden-gardens' },
 ];
 
 // Company directory data
 const companyData = [
-  { no: '01', name: 'Company', href: '#about-company' },
-  { no: '02', name: 'Our Legacy', href: '#legacy' },
-  { no: '03', name: 'Leadership', href: '#leadership' },
-  { no: '04', name: 'Awards', href: '#awards' },
-  { no: '05', name: 'Careers', href: '#careers' },
-  { no: '06', name: 'Contact Us', href: '#contact' },
+  { no: '01', name: 'Company', href: '/about-company' },
+  { no: '02', name: 'Our Legacy', href: '/awards' },
+  { no: '03', name: 'Leadership', href: '/leadership' },
+  { no: '04', name: 'Awards', href: '/awards' },
+  { no: '05', name: 'Careers', href: '/careers' },
+  { no: '06', name: 'Contact Us', href: '/contact' },
 ];
 
 // Advisory links
 const advisoryData = [
-  { name: 'Blogs & Articles', href: '#blogs' },
-  { name: 'EMI Calculator', href: '#emi-calculator' },
-  { name: 'Home Loan Guide', href: '#home-loan-guide' },
-  { name: 'NRI Guide', href: '#nri-guide' },
-  { name: 'Customer Video Testimonials', href: '#testimonials' },
-  { name: 'Frequently Asked Questions', href: '#faqs' },
+  { name: 'Blogs & Articles', href: '/blogs' },
+  { name: 'EMI Calculator', href: '/emi-calculator' },
+  { name: 'Home Loan Guide', href: '/home-loan-guide' },
+  { name: 'NRI Guide', href: '/nri-guide' },
+  { name: 'Customer Video Testimonials', href: '/#testimonials' },
+  { name: 'Frequently Asked Questions', href: '/about-company#faqs' },
 ];
 
 // Industry memberships & affiliations
 const membershipsData = [
   {
     name: 'CREDAI Hyderabad',
-    logo: credaiLogo,
+    logo: assetSrc(credaiLogo),
     alt: 'CREDAI Hyderabad Official Logo',
     imgClass: 'h-10 sm:h-11 w-auto object-contain shrink-0',
   },
   {
     name: 'CII Telangana',
-    logo: ciiLogo,
+    logo: assetSrc(ciiLogo),
     alt: 'Confederation of Indian Industry (CII) Official Logo',
     imgClass: 'h-8 sm:h-9 w-auto object-contain brightness-0 invert opacity-95 shrink-0',
   },
@@ -62,32 +60,24 @@ const membershipsData = [
 
 export default function Footer() {
   const lenis = useLenis();
+  const pathname = usePathname();
 
   const handleFooterLinkClick = (e, href) => {
-    const aboutTarget = getAboutCompanyTargetSection(href);
-    if (aboutTarget) {
-      if (isAboutCompanyHash(window.location.hash)) {
+    const hashIndex = href.indexOf('#');
+    if (hashIndex !== -1) {
+      const basePath = href.slice(0, hashIndex) || '/';
+      const targetId = href.slice(hashIndex + 1);
+      if (pathname === basePath && targetId && document.getElementById(targetId)) {
         e.preventDefault();
-        if (window.location.hash !== href) {
-          window.history.pushState(null, '', href);
-        }
-        scrollToSectionById(aboutTarget, lenis);
+        scrollToSectionById(targetId, lenis);
+        return;
       }
       return;
     }
 
-    if (isSectionHash(href)) {
-      const targetId = href.slice(1);
-      // On home view, scroll smoothly with header offset and handle repeat clicks cleanly.
-      if (!isDedicatedPageHash(window.location.hash) && document.getElementById(targetId)) {
-        e.preventDefault();
-        if (window.location.hash !== href) {
-          window.history.pushState(null, '', href);
-        }
-        scrollToSectionById(targetId, lenis);
-        return;
-      }
-      // Leaving a dedicated subpage for a home section: let App mount home and scroll to target.
+    if (href === '/' && pathname === '/') {
+      e.preventDefault();
+      scrollToTopInstant();
       return;
     }
 
@@ -104,13 +94,13 @@ export default function Footer() {
           {/* Column 1: Brand Anchor & Direct Concierge (4 cols) */}
           <div className="lg:col-span-4 flex flex-col justify-between pr-0 lg:pr-6">
             <div>
-              <a href="#top" onClick={(e) => handleFooterLinkClick(e, '#top')} className="inline-block mb-6 transition-transform hover:scale-[1.02]">
+              <Link href="/" onClick={(e) => handleFooterLinkClick(e, '/')} className="inline-block mb-6 transition-transform hover:scale-[1.02]">
                 <img 
-                  src={logoImg} 
+                  src={assetSrc(logoImg)} 
                   alt="Northstar Homes Logo" 
                   className="h-12 w-auto object-contain brightness-0 invert drop-shadow-[0_2px_10px_rgba(255,255,255,0.25)]" 
                 />
-              </a>
+              </Link>
               <p className="text-[14px] leading-[1.85] font-body font-normal mb-8 max-w-[340px] text-[#8FA7BD]">
                 Crafting sustainable luxury villas, plotted developments, and gated communities shaped with uncompromised engineering across South Hyderabad and Visakhapatnam.
               </p>
@@ -219,7 +209,7 @@ export default function Footer() {
 
             <div className="space-y-3.5">
               {addressesData.map((proj) => (
-                <a 
+                <Link 
                   key={proj.name}
                   href={proj.href} 
                   onClick={(e) => handleFooterLinkClick(e, proj.href)}
@@ -234,7 +224,7 @@ export default function Footer() {
                   <span className="text-[12.5px] font-body font-normal block mt-0.5 text-[#8FA7BD]">
                     {proj.location}
                   </span>
-                </a>
+                </Link>
               ))}
             </div>
           </div>
@@ -249,7 +239,7 @@ export default function Footer() {
             <ul className="list-none p-0 m-0 space-y-3">
               {companyData.map((item) => (
                 <li key={item.name}>
-                  <a 
+                  <Link 
                     href={item.href} 
                     onClick={(e) => handleFooterLinkClick(e, item.href)}
                     className="group flex items-center gap-2.5 text-[14px] font-body font-normal transition-colors py-0.5 text-[#9CB5CB] hover:text-white"
@@ -260,7 +250,7 @@ export default function Footer() {
                     <span className="group-hover:translate-x-1 transition-transform duration-300">
                       {item.name}
                     </span>
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -277,13 +267,13 @@ export default function Footer() {
               <ul className="list-none p-0 m-0 space-y-3">
                 {advisoryData.map((item) => (
                   <li key={item.name}>
-                    <a 
+                    <Link 
                       href={item.href} 
                       onClick={(e) => handleFooterLinkClick(e, item.href)}
                       className="text-[13px] font-body font-normal block py-0.5 hover:translate-x-1 transition-all duration-300 text-[#9CB5CB] hover:text-white"
                     >
                       {item.name}
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -355,9 +345,9 @@ export default function Footer() {
           </p>
 
           <div className="flex gap-6 items-center pr-14 md:pr-0">
-            <a href="#coming-soon" className="hover:text-[#4FA3E3] transition-colors">Privacy Policy</a>
-            <a href="#coming-soon" className="hover:text-[#4FA3E3] transition-colors">Terms of Use</a>
-            <a href="#coming-soon" className="hover:text-[#4FA3E3] transition-colors">Disclaimer</a>
+            <Link href="/coming-soon" className="hover:text-[#4FA3E3] transition-colors">Privacy Policy</Link>
+            <Link href="/coming-soon" className="hover:text-[#4FA3E3] transition-colors">Terms of Use</Link>
+            <Link href="/coming-soon" className="hover:text-[#4FA3E3] transition-colors">Disclaimer</Link>
           </div>
         </div>
 

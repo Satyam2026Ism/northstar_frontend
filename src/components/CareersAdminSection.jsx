@@ -1,4 +1,7 @@
+'use client';
+
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import BuiltInCmsSection from './BuiltInCmsSection';
 import InlineDeleteButton from './InlineDeleteButton';
 import {
@@ -303,9 +306,9 @@ export default function CareersAdminSection({ onStatusChange }) {
                 Active roles appear first on the Careers page alongside built-in openings.
               </p>
             </div>
-            <a href="#careers" className="text-[12px] text-[#0B6FB5] hover:underline">
+            <Link href="/careers" className="text-[12px] text-[#0B6FB5] hover:underline">
               Open Careers →
-            </a>
+            </Link>
           </div>
 
           {loading ? (

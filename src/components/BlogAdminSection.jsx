@@ -1,4 +1,7 @@
+'use client';
+
 import React, { useState, useEffect, useRef } from 'react';
+import Link from 'next/link';
 import blogPostsData from '../data/blogPostsFull.json';
 import BuiltInCmsSection from './BuiltInCmsSection';
 import InlineDeleteButton from './InlineDeleteButton';
@@ -267,7 +270,7 @@ export default function BlogAdminSection({ onStatusChange }) {
             )}
           </div>
           <p className="text-[13.5px] text-muted mb-6">
-            New articles publish directly to <a href="#blogs" className="text-accent font-semibold underline">#blogs</a> alongside your built-in articles.
+            New articles publish directly to <Link href="/blogs" className="text-accent font-semibold underline">/blogs</Link> alongside your built-in articles.
           </p>
 
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -445,9 +448,9 @@ export default function BlogAdminSection({ onStatusChange }) {
                 CMS-managed posts appear here; manage default articles in Built-in Blog Articles below.
               </p>
             </div>
-            <a href="#blogs" className="text-[12px] font-semibold text-accent hover:underline">
+            <Link href="/blogs" className="text-[12px] font-semibold text-accent hover:underline">
               Open Blogs Page &rarr;
-            </a>
+            </Link>
           </div>
 
           {loading ? (
@@ -487,12 +490,12 @@ export default function BlogAdminSection({ onStatusChange }) {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                      <a
-                        href={`#blog/${post.slug}`}
+                      <Link
+                        href={`/blog/${post.slug}`}
                         className="px-3 py-1.5 rounded-lg bg-white border border-line hover:border-accent text-ink text-[11px] font-semibold uppercase tracking-wider transition-colors"
                       >
                         Read
-                      </a>
+                      </Link>
                       <button
                         type="button"
                         onClick={() => handleStartEdit(post)}
