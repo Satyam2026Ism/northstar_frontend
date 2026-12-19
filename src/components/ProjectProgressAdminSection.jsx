@@ -1,4 +1,7 @@
+'use client';
+
 import React, { useState, useEffect, useRef } from 'react';
+import Link from 'next/link';
 import BuiltInCmsSection from './BuiltInCmsSection';
 import InlineDeleteButton from './InlineDeleteButton';
 import { projectsData } from '../data/projectsData';
@@ -320,12 +323,12 @@ export default function ProjectProgressAdminSection({ onStatusChange }) {
                       </p>
                     </div>
                     <div className="flex items-center justify-between pt-2 border-t border-line">
-                      <a
-                        href={`#project/${photo.projectId}`}
+                      <Link
+                        href={`/project/${photo.projectId}`}
                         className="text-[11px] text-[#0B6FB5] hover:underline"
                       >
                         View Project →
-                      </a>
+                      </Link>
                       <div className="flex items-center gap-2">
                         <button
                           type="button"

@@ -1,4 +1,5 @@
 import React from 'react';
+import { assetSrc } from '../utils/assetSrc';
 
 /**
  * Framed editorial photography card with a bottom navy scrim and optional highlights,
@@ -19,7 +20,7 @@ export default function EditorialImageCard({
       className={`w-full rounded-2xl overflow-hidden border border-[#C2D8EB] shadow-[0_18px_44px_rgba(7,41,74,0.12)] bg-[#07294A] relative group aspect-[4/3] ${className}`}
     >
       <img
-        src={src}
+        src={assetSrc(src)}
         alt={alt}
         loading={eager ? 'eager' : 'lazy'}
         decoding="async"

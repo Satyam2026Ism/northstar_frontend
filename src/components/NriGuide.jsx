@@ -1,6 +1,10 @@
+'use client';
+
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import EditorialImageCard from './EditorialImageCard';
+import { assetSrc } from '../utils/assetSrc';
 import imgNriAdvisory from '../assets/guides/nri-global-advisory.webp';
 import imgHomeLoanKeys from '../assets/guides/home-loan-sanction-keys.webp';
 import imgAllura from '../assets/projects/allura.webp';
@@ -205,7 +209,7 @@ export default function NriGuide() {
       <section className="bg-bg text-ink pt-28 pb-10 sm:pt-32 sm:pb-12 border-b border-line relative overflow-hidden">
         <div className="max-w-[1240px] mx-auto px-6 sm:px-10 relative z-10">
           <div className="flex items-center gap-2 text-[11px] sm:text-[12px] tracking-[0.2em] uppercase font-body font-semibold text-muted mb-3">
-            <a href="#top" className="hover:text-ink transition-colors">Home</a>
+            <Link href="/" className="hover:text-ink transition-colors">Home</Link>
             <span>/</span>
             <span className="text-muted">Resources</span>
             <span>/</span>
@@ -227,7 +231,7 @@ export default function NriGuide() {
 
             <div className="lg:col-span-5">
               <EditorialImageCard
-                src={imgNriAdvisory}
+                src={assetSrc(imgNriAdvisory)}
                 alt="NRI couple reviewing Indian luxury properties on a virtual consultation"
                 accentText="Global NRI Desk"
                 items={['Dedicated NRI relationship advisors', 'Remote documentation & POA support', 'FEMA-compliant banking workflow']}
@@ -434,7 +438,7 @@ export default function NriGuide() {
 
             <div className="lg:col-span-5">
               <EditorialImageCard
-                src={imgHomeLoanKeys}
+                src={assetSrc(imgHomeLoanKeys)}
                 alt="Official property documentation folder, house keys, and architectural layout"
                 accentText="Remote Registration Support"
                 items={['Drafting & embassy attestation guidance', 'Trusted representative coordination', 'Smooth agreement & key handover']}
@@ -584,7 +588,7 @@ export default function NriGuide() {
             </div>
             <div className="lg:col-span-5">
               <EditorialImageCard
-                src={imgAllura}
+                src={assetSrc(imgAllura)}
                 alt="Northstar Allura luxury gated villas in Kokapet, Hyderabad"
                 accentText="Hyderabad Portfolio"
                 items={['Kokapet · Abids · Tukkuguda', 'Villas, High-Rise Apartments & Plotted Enclaves']}
@@ -644,7 +648,7 @@ export default function NriGuide() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center mb-10">
             <div className="lg:col-span-5 order-2 lg:order-1">
               <EditorialImageCard
-                src={imgGoldenValley}
+                src={assetSrc(imgGoldenValley)}
                 alt="Northstar Golden Valley residences in Visakhapatnam"
                 accentText="Visakhapatnam Portfolio"
                 items={['Madhurawada Coastal Growth Corridor', 'Strong long-term rental & appreciation potential']}
@@ -742,7 +746,7 @@ export default function NriGuide() {
 
             <div className="lg:col-span-5">
               <EditorialImageCard
-                src={imgAerialPool}
+                src={assetSrc(imgAerialPool)}
                 alt="Northstar SP Palacio rooftop infinity pool overlooking city lights"
                 accentText="Northstar NRI Concierge"
                 items={['Virtual project & construction walkthroughs', 'Dedicated documentation & loan coordination', 'Transparent milestone updates from abroad']}
@@ -897,18 +901,18 @@ export default function NriGuide() {
 
           {/* CTA Options */}
           <div className="flex flex-wrap items-center justify-center gap-3.5">
-            <a
-              href="#contact"
+            <Link
+              href="/contact"
               className="px-7 py-3.5 rounded-full bg-accent text-white text-[12px] tracking-[0.14em] uppercase font-semibold hover:bg-[#084E82] transition-all shadow-sm cursor-pointer"
             >
               Virtual Consultation
-            </a>
-            <a
-              href="#ongoing-projects"
+            </Link>
+            <Link
+              href="/#ongoing-projects"
               className="px-7 py-3.5 rounded-full border border-line text-ink text-[12px] tracking-[0.14em] uppercase font-semibold hover:border-accent hover:text-accent bg-soft/40 transition-all shadow-sm cursor-pointer"
             >
               Explore Projects
-            </a>
+            </Link>
           </div>
         </div>
       </section>

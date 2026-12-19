@@ -1,3 +1,4 @@
+import { assetSrc } from '../utils/assetSrc';
 import imgVeda from '../assets/projects/veda.webp';
 import imgGardenSuites from '../assets/projects/garden-suites.webp';
 import imgEdenGardens from '../assets/projects/eden-gardens.webp';
@@ -11,7 +12,7 @@ import imgSanctuary from '../assets/projects/sanctuary.webp';
 import imgGoldenValley from '../assets/projects/golden-valley2.webp';
 
 // Built-in Northstar Homes milestone years (merged with CMS milestones at runtime)
-export const builtInMilestones = [
+const rawBuiltInMilestones = [
   {
     year: '2012',
     italicTitle: 'A Foundation Built on Trust',
@@ -101,3 +102,11 @@ export const builtInMilestones = [
     projectHref: '#project/golden-valley',
   },
 ];
+
+export const builtInMilestones = rawBuiltInMilestones.map((milestone) => ({
+  ...milestone,
+  image: assetSrc(milestone.image),
+  projectHref: milestone.projectHref?.startsWith('#project/')
+    ? `/${milestone.projectHref.slice(1)}`
+    : milestone.projectHref,
+}));

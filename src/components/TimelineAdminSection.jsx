@@ -1,4 +1,7 @@
+'use client';
+
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import Link from 'next/link';
 import { builtInMilestones } from '../data/timelineMilestones';
 import { projectsData } from '../data/projectsData';
 import BuiltInCmsSection from './BuiltInCmsSection';
@@ -379,12 +382,12 @@ export default function TimelineAdminSection({ onStatusChange }) {
                   Years added here appear automatically on the home timeline alongside built-in milestones.
                 </p>
               </div>
-              <a
-                href="#timeline"
+              <Link
+                href="/#timeline"
                 className="text-[12px] font-semibold text-accent hover:underline"
               >
                 Preview on Home Timeline &rarr;
-              </a>
+              </Link>
             </div>
 
             {loading ? (

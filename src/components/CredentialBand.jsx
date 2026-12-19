@@ -1,7 +1,10 @@
+'use client';
+
 import React, { useEffect, useRef } from 'react'
 import { motion, useMotionValue, useTransform, animate, useInView } from 'framer-motion'
 import { siteConfig } from '../siteConfig'
 
+import { assetSrc } from '../utils/assetSrc'
 // SVG icons from src/assets/credentials
 import iconHourglass from '../assets/credentials/hourglass.svg'
 import iconCustomers from '../assets/credentials/customers.svg'
@@ -11,12 +14,12 @@ import iconArea from '../assets/credentials/area.svg'
 import iconBuilding2 from '../assets/credentials/building2.svg'
 
 const iconMap = {
-  years: iconHourglass,
-  customers: iconCustomers,
-  awards: iconAwards,
-  completed: iconBuilding,
-  area: iconArea,
-  ongoing: iconBuilding2,
+  years: assetSrc(iconHourglass),
+  customers: assetSrc(iconCustomers),
+  awards: assetSrc(iconAwards),
+  completed: assetSrc(iconBuilding),
+  area: assetSrc(iconArea),
+  ongoing: assetSrc(iconBuilding2),
 }
 
 function parseValue(val) {

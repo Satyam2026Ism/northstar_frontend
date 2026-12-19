@@ -1,4 +1,7 @@
+'use client';
+
 import React, { useState, useEffect, useRef } from 'react';
+import Link from 'next/link';
 import { builtInAwards } from '../data/awardsData';
 import BuiltInCmsSection from './BuiltInCmsSection';
 import InlineDeleteButton from './InlineDeleteButton';
@@ -265,9 +268,9 @@ export default function AwardsAdminSection({ onStatusChange }) {
                 Published recognitions appear immediately on the Awards & Recognitions page.
               </p>
             </div>
-            <a href="#awards" className="text-[12px] text-[#0B6FB5] hover:underline">
+            <Link href="/awards" className="text-[12px] text-[#0B6FB5] hover:underline">
               Open Awards →
-            </a>
+            </Link>
           </div>
 
           {loading ? (

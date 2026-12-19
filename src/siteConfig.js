@@ -1,3 +1,4 @@
+import { assetSrc } from './utils/assetSrc';
 import imgAllura from './assets/projects/allura.webp';
 import imgSpPalacio from './assets/projects/sp-palacio.webp';
 import imgSanctuary from './assets/projects/sanctuary.webp';
@@ -12,20 +13,7 @@ import imgLeela from './assets/projects/leela.webp';
 import imgAmgPlaza from './assets/projects/amg-plaza.webp';
 import imgGardenSuites from './assets/projects/garden-suites.webp';
 
-export const siteConfig = {
-  // Global stats for the website
-  // You can change these numbers and they will update everywhere they are used.
-  stats: [
-    { id: 'years', value: '14+', label: 'Years' },
-    { id: 'customers', value: '600+', label: 'Families' },
-    { id: 'awards', value: '8', label: 'Awards' },
-    { id: 'completed', value: '10', label: 'Completed Projects' },
-    { id: 'area', value: '1.3 mn', label: 'Sq Ft Delivered' },
-    { id: 'ongoing', value: '6', label: 'Ongoing Projects' },
-  ],
-
-  // All Projects Data
-  projects: [
+const rawProjects = [
     // Ongoing Projects
     { id: 'allura', name: 'Allura', status: 'Ongoing', city: 'Hyderabad', type: 'Gated Community', image: imgAllura },
     { id: 'sp-palacio', name: 'SP Palacio', status: 'Ongoing', city: 'Hyderabad', type: 'Gated Community', image: imgSpPalacio },
@@ -42,7 +30,22 @@ export const siteConfig = {
     { id: 'leela', name: 'Leela', status: 'Completed', city: 'Hyderabad', type: 'Gated Community', image: imgLeela },
     { id: 'amg-plaza', name: 'AMG Plaza', status: 'Completed', city: 'Hyderabad', type: 'Gated Community', image: imgAmgPlaza },
     { id: 'garden-suites', name: 'Garden Suites', status: 'Completed', city: 'Hyderabad', type: 'Gated Community', image: imgGardenSuites },
+  ];
+
+export const siteConfig = {
+  // Global stats for the website
+  // You can change these numbers and they will update everywhere they are used.
+  stats: [
+    { id: 'years', value: '14+', label: 'Years' },
+    { id: 'customers', value: '600+', label: 'Families' },
+    { id: 'awards', value: '8', label: 'Awards' },
+    { id: 'completed', value: '10', label: 'Completed Projects' },
+    { id: 'area', value: '1.3 mn', label: 'Sq Ft Delivered' },
+    { id: 'ongoing', value: '6', label: 'Ongoing Projects' },
   ],
+
+  // All Projects Data
+  projects: rawProjects.map((project) => ({ ...project, image: assetSrc(project.image) })),
 
   // Timeline milestones — add logo/image paths here when available
   timeline: [

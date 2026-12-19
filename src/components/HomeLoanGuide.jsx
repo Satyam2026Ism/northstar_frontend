@@ -1,6 +1,10 @@
+'use client';
+
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import EditorialImageCard from './EditorialImageCard';
+import { assetSrc } from '../utils/assetSrc';
 import imgHomeLoanPlanning from '../assets/guides/home-loan-planning.webp';
 import imgHomeLoanKeys from '../assets/guides/home-loan-sanction-keys.webp';
 import imgAllura from '../assets/projects/allura.webp';
@@ -217,7 +221,7 @@ export default function HomeLoanGuide() {
       <section className="bg-bg text-ink pt-28 pb-10 sm:pt-32 sm:pb-12 border-b border-line relative overflow-hidden">
         <div className="max-w-[1240px] mx-auto px-6 sm:px-10 relative z-10">
           <div className="flex items-center gap-2 text-[11px] sm:text-[12px] tracking-[0.2em] uppercase font-body font-semibold text-muted mb-3">
-            <a href="#top" className="hover:text-ink transition-colors">Home</a>
+            <Link href="/" className="hover:text-ink transition-colors">Home</Link>
             <span>/</span>
             <span className="text-muted">Resources</span>
             <span>/</span>
@@ -239,7 +243,7 @@ export default function HomeLoanGuide() {
 
             <div className="lg:col-span-5">
               <EditorialImageCard
-                src={imgAllura}
+                src={assetSrc(imgAllura)}
                 alt="Northstar Allura luxury gated villa residences in Hyderabad"
                 accentText="Northstar Residences"
                 items={['RERA-approved residential communities', 'Pre-approved by leading Indian banks']}
@@ -293,7 +297,7 @@ export default function HomeLoanGuide() {
 
             <div className="lg:col-span-5">
               <EditorialImageCard
-                src={imgHomeLoanPlanning}
+                src={assetSrc(imgHomeLoanPlanning)}
                 alt="Couple planning home loan budget and reviewing architectural floor plans"
                 accentText="Smart Budgeting"
                 items={['Assess your income & EMI capacity', 'Plan for all costs upfront', 'Build an emergency cushion']}
@@ -314,7 +318,7 @@ export default function HomeLoanGuide() {
             
             <div className="lg:col-span-5 order-2 lg:order-1">
               <EditorialImageCard
-                src={imgLivingRoom}
+                src={assetSrc(imgLivingRoom)}
                 alt="Spacious luxury villa living room at Northstar Homes"
                 accentText="EMI Planning"
                 items={['Loan amount & interest rate', 'Tenure vs total cost tradeoff', 'Plan before you commit']}
@@ -352,12 +356,12 @@ export default function HomeLoanGuide() {
                     Before selecting a unit or applying for a loan, use the EMI Calculator to estimate your monthly repayment and plan your budget better.
                   </p>
                 </div>
-                <a
-                  href="#emi-calculator"
+                <Link
+                  href="/emi-calculator"
                   className="px-6 py-3 rounded-full bg-btn-bg text-btn-ink text-[12px] tracking-[0.14em] uppercase font-semibold whitespace-nowrap hover:bg-white hover:text-ink transition-all shadow"
                 >
                   Calculate Your EMI
-                </a>
+                </Link>
               </div>
 
             </div>
@@ -578,7 +582,7 @@ export default function HomeLoanGuide() {
 
             <div className="lg:col-span-5">
               <EditorialImageCard
-                src={imgHomeLoanKeys}
+                src={assetSrc(imgHomeLoanKeys)}
                 alt="Home keys, approval folder, and architectural blueprint"
                 accentText="Key Details in Your Sanction Letter"
                 items={['Approved loan amount & tenure', 'Interest rate & EMI', 'Processing charges & validity']}
@@ -739,17 +743,17 @@ export default function HomeLoanGuide() {
                 Whether you are buying your first home, upgrading your lifestyle or investing for the future, our team is here to make the process simpler and more transparent.
               </p>
 
-              <a
-                href="#contact"
+              <Link
+                href="/contact"
                 className="inline-block px-8 py-3.5 rounded-full bg-white text-ink text-[12px] tracking-[0.16em] uppercase font-semibold hover:bg-white/90 transition-all shadow-md"
               >
                 Speak to Our Home Loan Assistance Team
-              </a>
+              </Link>
             </div>
 
             <div className="lg:col-span-5">
               <EditorialImageCard
-                src={imgGoldenValley}
+                src={assetSrc(imgGoldenValley)}
                 alt="Northstar Golden Valley residential towers at sunset"
                 accentText="Northstar Is With You"
                 items={['Cost sheet & payment schedule clarity', 'Banking partner coordination', 'Agreement & registration support']}
@@ -899,18 +903,18 @@ export default function HomeLoanGuide() {
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-4">
-            <a
-              href="#contact"
+            <Link
+              href="/contact"
               className="px-8 py-3.5 rounded-full bg-accent text-white text-[12px] tracking-[0.16em] uppercase font-semibold hover:bg-[#084E82] transition-all shadow-sm cursor-pointer"
             >
               Talk to Our Sales Team
-            </a>
-            <a
-              href="#emi-calculator"
+            </Link>
+            <Link
+              href="/emi-calculator"
               className="px-8 py-3.5 rounded-full border border-line text-ink text-[12px] tracking-[0.16em] uppercase font-semibold hover:border-accent hover:text-accent bg-soft/40 transition-all shadow-sm cursor-pointer"
             >
               Calculate EMI
-            </a>
+            </Link>
             <button
               type="button"
               onClick={() => window.print()}

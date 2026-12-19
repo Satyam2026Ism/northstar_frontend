@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState } from 'react';
 import { useTestimonials } from '../utils/useTestimonials';
 import { useModalLock } from '../utils/useModalLock';

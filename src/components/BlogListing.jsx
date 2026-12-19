@@ -1,8 +1,11 @@
+'use client';
+
 import React, { useState, useEffect, useMemo } from 'react';
+import Link from 'next/link';
 import { useBlogPosts } from '../utils/useBlogPosts';
 
-export default function BlogListing() {
-  const { posts: blogPosts } = useBlogPosts();
+export default function BlogListing({ initialPosts = null }) {
+  const { posts: blogPosts } = useBlogPosts(initialPosts);
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const postsPerPage = 12;
@@ -45,7 +48,7 @@ export default function BlogListing() {
         <div className="max-w-[1240px] mx-auto px-6 sm:px-10 relative z-10">
           
           <div className="flex items-center gap-2 text-[11px] sm:text-[12px] tracking-[0.2em] uppercase font-body font-semibold text-muted mb-3">
-            <a href="#top" className="hover:text-ink transition-colors">Home</a>
+            <Link href="/" className="hover:text-ink transition-colors">Home</Link>
             <span>/</span>
             <span className="text-muted">Resources</span>
             <span>/</span>
@@ -117,8 +120,8 @@ export default function BlogListing() {
                 className="bg-white rounded-2xl border border-line overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 flex flex-col group"
               >
                 {/* One Starting Thumbnail Photo */}
-                <a
-                  href={`#blog/${post.slug}`}
+                <Link
+                  href={`/blog/${post.slug}`}
                   className={`block relative overflow-hidden bg-white border-b border-line flex items-center justify-center ${
                     post.isCms ? 'aspect-[16/9]' : 'aspect-[16/5.2] px-2 py-1'
                   }`}
@@ -135,7 +138,7 @@ export default function BlogListing() {
                       e.currentTarget.src = '/assets/hero-image-watermark-removed.webp';
                     }}
                   />
-                </a>
+                </Link>
 
                 {/* Content Details */}
                 <div className="p-6 flex-1 flex flex-col justify-between">
@@ -145,9 +148,9 @@ export default function BlogListing() {
                     </div>
 
                     <h2 className="text-[19px] font-heading font-normal text-ink leading-[1.3] mb-3 group-hover:text-accent transition-colors line-clamp-2">
-                      <a href={`#blog/${post.slug}`}>
+                      <Link href={`/blog/${post.slug}`}>
                         {post.title}
-                      </a>
+                      </Link>
                     </h2>
 
                     <p className="text-[14px] text-muted leading-relaxed line-clamp-3 font-body mb-5">
@@ -155,15 +158,15 @@ export default function BlogListing() {
                     </p>
                   </div>
 
-                  <a
-                    href={`#blog/${post.slug}`}
+                  <Link
+                    href={`/blog/${post.slug}`}
                     className="inline-flex items-center gap-1.5 text-[12px] uppercase tracking-[0.14em] font-semibold text-accent hover:text-ink transition-colors font-body mt-auto pt-4 border-t border-line/60"
                   >
                     <span>Read Article</span>
                     <svg className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                     </svg>
-                  </a>
+                  </Link>
                 </div>
               </article>
             ))}

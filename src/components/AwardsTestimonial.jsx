@@ -1,4 +1,5 @@
 import React from 'react';
+import Link from 'next/link';
 
 const featuredAwards = [
   { name: 'Young Achiever Award — Mr. Uttam Korupol', event: 'Times Realty Icons 2018' },
@@ -22,12 +23,12 @@ export default function AwardsTestimonial() {
               <p className="text-accent2 text-xs tracking-[0.3em] uppercase m-0 font-semibold">
                 Official Recognition
               </p>
-              <a 
-                href="#awards" 
+              <Link 
+                href="/awards" 
                 className="text-[12px] uppercase tracking-wider text-accent hover:text-ink font-semibold transition-colors"
               >
                 View All Awards &rarr;
-              </a>
+              </Link>
             </div>
 
             {featuredAwards.map((award, index) => (

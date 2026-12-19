@@ -1,4 +1,5 @@
 import React from 'react'
+import Link from 'next/link'
 
 export default function ComingSoon() {
   return (
@@ -9,12 +10,12 @@ export default function ComingSoon() {
       <p className="text-lg text-muted max-w-lg mx-auto">
         We are actively working on this page. Please check back later for updates!
       </p>
-      <a 
-        href="#" 
+      <Link 
+        href="/" 
         className="mt-8 inline-block px-8 py-4 bg-btn-bg text-btn-ink text-[13px] tracking-[0.16em] uppercase transition-transform hover:-translate-y-1"
       >
         Return to Home
-      </a>
+      </Link>
     </div>
   )
 }

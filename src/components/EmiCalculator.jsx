@@ -1,4 +1,7 @@
+'use client';
+
 import React, { useState, useEffect, useMemo } from 'react';
+import Link from 'next/link';
 
 // Format number in Indian currency style
 function formatINR(val) {
@@ -79,7 +82,7 @@ export default function EmiCalculator() {
       <section className="bg-bg text-ink pt-28 pb-10 sm:pt-32 sm:pb-12 border-b border-line relative overflow-hidden">
         <div className="max-w-[1240px] mx-auto px-6 sm:px-10 relative z-10">
           <div className="flex items-center gap-2 text-[11px] sm:text-[12px] tracking-[0.2em] uppercase font-body font-semibold text-muted mb-3">
-            <a href="#top" className="hover:text-ink transition-colors">Home</a>
+            <Link href="/" className="hover:text-ink transition-colors">Home</Link>
             <span>/</span>
             <span className="text-muted">Resources</span>
             <span>/</span>

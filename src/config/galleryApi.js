@@ -36,15 +36,24 @@ export function validateCmsMediaFile(file, { allowPdf = true } = {}) {
   return '';
 }
 
-const ENV_GALLERY_API_URL = (import.meta.env.VITE_GALLERY_API_URL || '')
+const DEFAULT_SERVER_GALLERY_API_URL = 'https://northstar-backend-esq4.onrender.com';
+
+const ENV_GALLERY_API_URL = (process.env.NEXT_PUBLIC_GALLERY_API_URL || '')
   .trim()
   .replace(/\/+$/, '');
 
 function resolveGalleryApiUrl() {
+  if (typeof window === 'undefined') {
+    return (
+      (process.env.GALLERY_API_URL || '').trim().replace(/\/+$/, '') ||
+      ENV_GALLERY_API_URL ||
+      DEFAULT_SERVER_GALLERY_API_URL
+    );
+  }
   if (ENV_GALLERY_API_URL) {
     return ENV_GALLERY_API_URL;
   }
-  return import.meta.env.PROD ? '/gallery-api' : '';
+  return '/gallery-api';
 }
 
 export const GALLERY_API_URL = resolveGalleryApiUrl();
@@ -119,7 +128,7 @@ export function clearStoredAdminToken() {
 
 async function apiRequest(path, { method = 'GET', body, token, isFormData = false } = {}) {
   if (!GALLERY_API_URL) {
-    throw new Error('Gallery backend URL is not configured yet (set VITE_GALLERY_API_URL).');
+    throw new Error('Gallery backend URL is not configured yet (set NEXT_PUBLIC_GALLERY_API_URL).');
   }
 
   const headers = {};

@@ -1,4 +1,7 @@
+'use client';
+
 import React from 'react'
+import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { siteConfig } from '../siteConfig'
 import { projectsData } from '../data/projectsData'
@@ -26,9 +29,9 @@ export default function OngoingProjects() {
               Iconic Developments
             </h2>
           </div>
-          <a href="#coming-soon" className="text-[13px] sm:text-[14px] font-semibold tracking-[0.16em] uppercase text-accent hover:text-ink transition-colors flex items-center gap-2 font-body group">
+          <Link href="/coming-soon" className="text-[13px] sm:text-[14px] font-semibold tracking-[0.16em] uppercase text-accent hover:text-ink transition-colors flex items-center gap-2 font-body group">
             View All <span className="text-lg leading-none transition-transform duration-300 group-hover:translate-x-1">&rarr;</span>
-          </a>
+          </Link>
         </motion.div>
 
         {/* 6-Column Bento Grid with Staggered Scroll Reveal */}
@@ -42,7 +45,7 @@ export default function OngoingProjects() {
             const staggerDelay = (idx % 3) * 0.15;
 
             const detail = projectsData[project.id];
-            const projectUrl = detail ? `#project/${project.id}` : '#coming-soon';
+            const projectUrl = detail ? `/project/${project.id}` : '/coming-soon';
 
             return (
               <motion.div
@@ -57,7 +60,7 @@ export default function OngoingProjects() {
                 }}
                 className={`group relative block rounded-2xl overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-500 h-[410px] lg:h-[460px] ${spanClass}`}
               >
-                <a
+                <Link
                   href={projectUrl}
                   aria-label={`Explore Northstar ${project.name}`}
                   className="absolute inset-0 z-10"

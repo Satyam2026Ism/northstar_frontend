@@ -1,5 +1,5 @@
 import React from 'react'
-import heroVideo from '../assets/hero video eden without eden logo.mp4'
+import { HERO_VIDEO_URL } from '../utils/assetSrc'
 
 export default function Hero() {
   return (
@@ -8,7 +8,7 @@ export default function Hero() {
         Northstar Homes — Crafted Plots, Luxury Villas and Gated Communities in Hyderabad and Visakhapatnam
       </h1>
       <video 
-        src={heroVideo} 
+        src={HERO_VIDEO_URL} 
         autoPlay 
         loop 
         muted 

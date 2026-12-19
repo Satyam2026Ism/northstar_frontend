@@ -1,5 +1,8 @@
+'use client';
+
 import React from 'react'
 import { motion } from 'framer-motion'
+import { assetSrc } from '../utils/assetSrc'
 import propchkImg from '../assets/propchk before building.webp'
 import ScrollReveal from './ScrollReveal'
 
@@ -157,7 +160,7 @@ export default function WhyNorthstar() {
                 className="block aspect-[5/4] rounded-2xl overflow-hidden shadow-[0_24px_50px_rgba(7,41,74,0.12)] border border-line bg-bg group relative cursor-pointer"
               >
                 <img 
-                  src={propchkImg} 
+                  src={assetSrc(propchkImg)} 
                   alt="Propcheck.in Quality Inspection" 
                   className="w-full h-full object-cover transition-transform duration-700 lg:group-hover:scale-105" 
                 />

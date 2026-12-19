@@ -1,3 +1,4 @@
+import { assetSrc, HERO_VIDEO_URL } from '../utils/assetSrc';
 import imgAllura from '../assets/projects/allura.webp';
 import imgSpPalacio from '../assets/projects/sp-palacio.webp';
 import imgSanctuary from '../assets/projects/sanctuary.webp';
@@ -21,13 +22,12 @@ import imgBlog1 from '../assets/blogs/blog_1268.webp';
 import imgBlog2 from '../assets/blogs/blog_1274.webp';
 import imgBlog3 from '../assets/blogs/blog_1306.webp';
 import imgBlog4 from '../assets/blogs/blog_1314.webp';
-import videoHero from '../assets/hero video eden without eden logo.mp4';
 
-export const galleryMedia = [
+const rawGalleryMedia = [
   { id: 1, type: 'image', category: 'COMMERCIAL', src: imgAmgPlaza, title: 'AMG Plaza' },
   { id: 2, type: 'image', category: 'HIGHRISE', src: imgDistrict1, title: 'District 1' },
   { id: 3, type: 'image', category: 'HIGHRISE', src: imgSpPalacio, title: 'SP Palacio' },
-  { id: 4, type: 'video', category: 'TOWNSHIP', src: videoHero, title: 'Eden Gardens Drone Tour' },
+  { id: 4, type: 'video', category: 'TOWNSHIP', src: HERO_VIDEO_URL, title: 'Eden Gardens Drone Tour' },
   { id: 5, type: 'image', category: 'VILLAS', src: imgAllura, title: 'Allura' },
   { id: 6, type: 'image', category: 'TOWNSHIP', src: imgSanctuary, title: 'Sanctuary' },
   { id: 7, type: 'image', category: 'HIGHRISE', src: imgParkAvenue, title: 'Park Avenue' },
@@ -49,5 +49,10 @@ export const galleryMedia = [
   { id: 23, type: 'image', category: 'AMENITIES', src: imgGvAerialPodium, title: 'Golden Valley Central Podium' },
   { id: 24, type: 'image', category: 'AMENITIES', src: imgGvClubhouse, title: 'Golden Valley Clubhouse' },
 ];
+
+export const galleryMedia = rawGalleryMedia.map((item) => ({
+  ...item,
+  src: assetSrc(item.src),
+}));
 
 export const defaultCategories = ['VILLAS', 'HIGHRISE', 'TOWNSHIP', 'COMMERCIAL', 'INTERIORS', 'AMENITIES'];

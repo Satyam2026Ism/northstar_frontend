@@ -1,8 +1,12 @@
+'use client';
+
 import React from 'react';
-import blogPosts from '../data/blogPostsFull.json';
+import Link from 'next/link';
+import { useBlogPosts } from '../utils/useBlogPosts';
 
 export default function Journal() {
-  const latestArticles = blogPosts.slice(0, 3);
+  const { posts } = useBlogPosts();
+  const latestArticles = posts.slice(0, 3);
 
   return (
     <section id="resources" className="py-20 max-[880px]:py-12 bg-bg border-t border-line">
@@ -17,12 +21,12 @@ export default function Journal() {
               Journal &amp; Resources
             </h2>
           </div>
-          <a
-            href="#blogs"
+          <Link
+            href="/blogs"
             className="text-[14px] tracking-[0.14em] uppercase border-b border-accent pb-[5px] font-semibold text-ink hover:text-accent transition-colors"
           >
-            All 59 Articles →
-          </a>
+            All {posts.length} Articles →
+          </Link>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -31,8 +35,8 @@ export default function Journal() {
               key={article.id} 
               className="bg-[#F9FBFC] rounded-2xl border border-line overflow-hidden hover:shadow-md transition-all flex flex-col group"
             >
-              <a 
-                href={`#blog/${article.slug}`}
+              <Link 
+                href={`/blog/${article.slug}`}
                 className="block aspect-[16/5.2] overflow-hidden bg-white border-b border-line flex items-center justify-center px-2 py-1"
               >
                 <img
@@ -45,7 +49,7 @@ export default function Journal() {
                     e.currentTarget.src = '/assets/hero-image-watermark-removed.webp';
                   }}
                 />
-              </a>
+              </Link>
 
               <div className="p-6 flex-1 flex flex-col justify-between">
                 <div>
@@ -53,17 +57,17 @@ export default function Journal() {
                     {article.date}
                   </p>
                   <h3 className="font-heading text-[20px] leading-[1.3] mb-3 text-ink font-normal group-hover:text-accent transition-colors line-clamp-2">
-                    <a href={`#blog/${article.slug}`}>
+                    <Link href={`/blog/${article.slug}`}>
                       {article.title}
-                    </a>
+                    </Link>
                   </h3>
                   <p className="text-[14px] text-muted leading-relaxed line-clamp-3 font-body mb-5">
                     {article.excerpt}
                   </p>
                 </div>
 
-                <a
-                  href={`#blog/${article.slug}`}
+                <Link
+                  href={`/blog/${article.slug}`}
                   className="inline-flex items-center gap-1.5 text-[12px] uppercase tracking-[0.14em] font-semibold text-accent hover:text-ink transition-colors font-body mt-auto pt-4 border-t border-line/60"
                   aria-label={`Read: ${article.title}`}
                 >
@@ -71,7 +75,7 @@ export default function Journal() {
                   <svg className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                   </svg>
-                </a>
+                </Link>
               </div>
             </article>
           ))}

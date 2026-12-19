@@ -1,4 +1,5 @@
 import React from 'react'
+import Link from 'next/link'
 import { siteConfig } from '../siteConfig'
 import { projectsData } from '../data/projectsData'
 
@@ -25,12 +26,12 @@ export default function CompletedProjects() {
             <span className="hidden sm:inline-block text-[12px] uppercase tracking-[0.18em] text-muted font-body font-medium">
               Hover to pause
             </span>
-            <a 
-              href="#coming-soon" 
+            <Link 
+              href="/coming-soon" 
               className="text-[13px] sm:text-[14px] font-semibold tracking-[0.16em] uppercase text-accent hover:text-ink transition-colors flex items-center gap-2 font-body"
             >
               View All <span className="text-lg leading-none">&rarr;</span>
-            </a>
+            </Link>
           </div>
         </div>
       </div>
@@ -44,8 +45,8 @@ export default function CompletedProjects() {
         {/* Continuous Gliding Rail — Slower than Logo ticker (65s), Pauses on Hover */}
         <div className="flex animate-marquee-slow w-max items-center py-2 cursor-pointer">
           {infiniteCompleted.map((project, idx) => (
-            <a 
-              href={projectsData[project.id] ? `#project/${project.id}` : '#coming-soon'} 
+            <Link 
+              href={projectsData[project.id] ? `/project/${project.id}` : '/coming-soon'} 
               key={`${project.id}-${idx}`} 
               className="group/card relative block rounded-2xl overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-500 h-[280px] lg:h-[340px] w-[270px] lg:w-[320px] flex-shrink-0 mx-3 lg:mx-4 hover:-translate-y-1.5"
             >
@@ -83,7 +84,7 @@ export default function CompletedProjects() {
                   </p>
                 </div>
               </div>
-            </a>
+            </Link>
           ))}
         </div>
       </div>

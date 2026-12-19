@@ -1,7 +1,19 @@
+'use client';
+
 import React, { useState, useRef, useEffect, useMemo } from 'react'
+import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { builtInMilestones } from '../data/timelineMilestones'
 import { fetchHiddenKeySet, fetchTimelineMilestones, isGalleryApiConfigured } from '../config/galleryApi'
+
+function resolveMilestoneHref(raw) {
+  const val = String(raw || '').trim();
+  if (!val) return '';
+  if (/^https?:\/\//i.test(val)) return val;
+  if (val.startsWith('#project/')) return `/${val.slice(1)}`;
+  if (val.startsWith('#')) return `/${val}`;
+  return val;
+}
 
 export default function Timeline() {
   const [cmsMilestones, setCmsMilestones] = useState([])
@@ -180,26 +192,27 @@ export default function Timeline() {
                   <p className="text-[13.5px] text-white/90 !text-white/90 font-body font-normal leading-[1.6] line-clamp-4 mb-3.5">
                     {activeMilestone.description}
                   </p>
-                  {activeMilestone.projectHref && (
-                    <a
-                      href={activeMilestone.projectHref}
-                      target={/^https?:\/\//i.test(activeMilestone.projectHref) ? '_blank' : undefined}
-                      rel={/^https?:\/\//i.test(activeMilestone.projectHref) ? 'noopener noreferrer' : undefined}
-                      onClick={(e) => {
-                        if (!/^https?:\/\//i.test(activeMilestone.projectHref)) {
-                          e.preventDefault();
-                          window.location.hash = activeMilestone.projectHref;
-                          window.scrollTo({ top: 0, behavior: 'instant' });
-                        }
-                      }}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/20 hover:bg-[#0B6FB5] text-white text-[12px] font-body font-medium backdrop-blur-md border border-white/30 transition-all"
-                    >
-                      <span>See more</span>
-                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M9 5l7 7-7 7" />
-                      </svg>
-                    </a>
-                  )}
+                  {(() => {
+                    const resolvedHref = resolveMilestoneHref(activeMilestone.projectHref);
+                    if (!resolvedHref) return null;
+                    const linkClass = "inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/20 hover:bg-[#0B6FB5] text-white text-[12px] font-body font-medium backdrop-blur-md border border-white/30 transition-all";
+                    const content = (
+                      <>
+                        <span>See more</span>
+                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M9 5l7 7-7 7" />
+                        </svg>
+                      </>
+                    );
+                    if (/^https?:\/\//i.test(resolvedHref)) {
+                      return (
+                        <a href={resolvedHref} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                          {content}
+                        </a>
+                      );
+                    }
+                    return <Link href={resolvedHref} className={linkClass}>{content}</Link>;
+                  })()}
                 </div>
               </div>
             </div>
@@ -288,26 +301,37 @@ export default function Timeline() {
                       </p>
 
                       {/* Small "See more →" button / link */}
-                      {milestone.projectHref && (
-                        <a
-                          href={milestone.projectHref}
-                          target={/^https?:\/\//i.test(milestone.projectHref) ? '_blank' : undefined}
-                          rel={/^https?:\/\//i.test(milestone.projectHref) ? 'noopener noreferrer' : undefined}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            if (!/^https?:\/\//i.test(milestone.projectHref)) {
-                              window.location.hash = milestone.projectHref;
-                              window.scrollTo({ top: 0, behavior: 'instant' });
-                            }
-                          }}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/20 hover:bg-[#0B6FB5] text-white text-[12px] sm:text-[13px] font-body font-medium backdrop-blur-md border border-white/30 transition-all duration-200 cursor-pointer shadow-sm group/btn"
-                        >
-                          <span>See more</span>
-                          <svg className="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M9 5l7 7-7 7" />
-                          </svg>
-                        </a>
-                      )}
+                      {(() => {
+                        const resolvedHref = resolveMilestoneHref(milestone.projectHref);
+                        if (!resolvedHref) return null;
+                        const linkClass = "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/20 hover:bg-[#0B6FB5] text-white text-[12px] sm:text-[13px] font-body font-medium backdrop-blur-md border border-white/30 transition-all duration-200 cursor-pointer shadow-sm group/btn";
+                        const content = (
+                          <>
+                            <span>See more</span>
+                            <svg className="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M9 5l7 7-7 7" />
+                            </svg>
+                          </>
+                        );
+                        if (/^https?:\/\//i.test(resolvedHref)) {
+                          return (
+                            <a
+                              href={resolvedHref}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={(e) => e.stopPropagation()}
+                              className={linkClass}
+                            >
+                              {content}
+                            </a>
+                          );
+                        }
+                        return (
+                          <Link href={resolvedHref} onClick={(e) => e.stopPropagation()} className={linkClass}>
+                            {content}
+                          </Link>
+                        );
+                      })()}
                     </motion.div>
                   ) : (
                     // ── COLLAPSED / INITIAL GHOST STATE ──

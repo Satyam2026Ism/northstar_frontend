@@ -1,4 +1,7 @@
+'use client';
+
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { builtInFaqs } from '../data/faqsData';
 import BuiltInCmsSection from './BuiltInCmsSection';
 import InlineDeleteButton from './InlineDeleteButton';
@@ -403,9 +406,9 @@ export default function SiteExtrasAdminSection({ onStatusChange }) {
                 Displayed at the top of the FAQs section on About Company.
               </p>
             </div>
-            <a href="#faqs" className="text-[12px] text-[#0B6FB5] hover:underline">
+            <Link href="/about-company#faqs" className="text-[12px] text-[#0B6FB5] hover:underline">
               Open FAQs →
-            </a>
+            </Link>
           </div>
 
           {loading ? (

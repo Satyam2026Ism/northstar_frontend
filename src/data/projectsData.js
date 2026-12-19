@@ -24,8 +24,8 @@ import logoVeda from '../assets/project-logos/veda.webp';
 import logoEdenGardens from '../assets/project-logos/eden-gardens.webp';
 import logoLeela from '../assets/project-logos/leela.webp';
 import logoAmgPlaza from '../assets/project-logos/amg-plaza.webp';
+import { assetSrc, HERO_VIDEO_URL } from '../utils/assetSrc';
 import logoGardenSuites from '../assets/project-logos/garden-suites.webp';
-import heroVideoPlaceholder from '../assets/hero video eden without eden logo.mp4';
 
 // SP Palacio Render Images
 import imgSpPalacio1 from '../assets/SP Palacio Render Images/1.Copy of Arieal One Final.webp';
@@ -75,7 +75,7 @@ import imgGardenSuites1 from '../assets/project_images/garden-suites/img1.webp';
 import imgGardenSuites2 from '../assets/project_images/garden-suites/img2.webp';
 import imgGardenSuites3 from '../assets/project_images/garden-suites/img3.webp';
 
-export const projectsData = {
+const rawProjectsData = {
 
   // ─────────────────────────────────────────────────────────────────────────────
   // SANCTUARY  (Ongoing)
@@ -252,8 +252,8 @@ export const projectsData = {
         { id: 5, title: 'Central Clubhouse Civil Works', stage: 'Structure Underway', desc: 'Foundational civil works, footings, and structural framing for the luxury clubhouse progressing on schedule.', image: imgSanctuary }
       ],
       videos: [
-        { id: 1, title: 'Aerial Drone Site Survey & Walkthrough', stage: 'Latest Drone Flight', desc: 'Full bird\'s-eye perspective of the 14-acre master layout, 40ft avenues, boundary development, and natural topography.', video: heroVideoPlaceholder, poster: imgSanctuary },
-        { id: 2, title: 'Infrastructure & Avenue Progress Walkthrough', stage: 'Ground Walkthrough', desc: 'On-ground cinematic documentation showing underground utility lines, avenue tree planting, and clubhouse structural progress.', video: heroVideoPlaceholder, poster: imgHillside }
+        { id: 1, title: 'Aerial Drone Site Survey & Walkthrough', stage: 'Latest Drone Flight', desc: 'Full bird\'s-eye perspective of the 14-acre master layout, 40ft avenues, boundary development, and natural topography.', video: HERO_VIDEO_URL, poster: imgSanctuary },
+        { id: 2, title: 'Infrastructure & Avenue Progress Walkthrough', stage: 'Ground Walkthrough', desc: 'On-ground cinematic documentation showing underground utility lines, avenue tree planting, and clubhouse structural progress.', video: HERO_VIDEO_URL, poster: imgHillside }
       ],
       milestones: [
         { label: 'Site Boundary & Compound Wall', status: '100% Completed', note: 'Entire perimeter compound wall and solar fencing installed.' },
@@ -1578,7 +1578,7 @@ export const projectsData = {
     city: 'Visakhapatnam',
     location: 'Venkojipalem / near MVP Colony, Visakhapatnam',
     heroImage: imgEdenGardens,
-    heroVideo: heroVideoPlaceholder,
+    heroVideo: HERO_VIDEO_URL,
     logo: logoEdenGardens,
     rera: 'P03280080465',
     reraAuthority: 'AP RERA',
@@ -2126,7 +2126,7 @@ export const projectsData = {
       embedMapUrl: 'https://maps.google.com/maps?q=Northstar+Garden+Suites+Banjara+Hills+Hyderabad&hl=en&z=15&output=embed'
     },
 
-    enquiry: {
+      enquiry: {
       eyebrow: 'Get in Touch',
       title: 'Enquire About Northstar Garden Suites',
       subtitle: 'Connect with our team for resale availability and project details.',
@@ -2136,3 +2136,20 @@ export const projectsData = {
   }
 
 };
+
+function normalizeProjectAssets(value) {
+  if (!value || typeof value !== 'object') return value;
+  if (typeof value.src === 'string' && ('width' in value || 'height' in value || 'blurDataURL' in value)) {
+    return assetSrc(value);
+  }
+  if (Array.isArray(value)) {
+    return value.map(normalizeProjectAssets);
+  }
+  const normalized = {};
+  for (const [key, entry] of Object.entries(value)) {
+    normalized[key] = normalizeProjectAssets(entry);
+  }
+  return normalized;
+}
+
+export const projectsData = normalizeProjectAssets(rawProjectsData);
