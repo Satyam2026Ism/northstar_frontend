@@ -13,7 +13,11 @@ import {
   fetchProjectMediaItems,
   fetchProjectProgressPhotos,
 } from '../config/galleryApi';
-import { buildEffectiveProject } from '../utils/projectMediaHelpers';
+import {
+  buildEffectiveProject,
+  getDocumentDownloadProps,
+  isPdfAsset,
+} from '../utils/projectMediaHelpers';
 import {
   focusFirstInvalidField,
   validateEmailAddress,
@@ -1118,44 +1122,62 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
                   </div>
                 </a>
 
-                {effectiveProject.brochureUrl && (
-                  <div className="p-4 sm:p-5 rounded-xl bg-white/5 border border-white/10 flex flex-col gap-3.5">
-                    <div className="flex items-center justify-between gap-4">
-                      <div className="flex items-center gap-3.5">
-                        <div className="w-10 h-10 rounded-full bg-white/15 flex items-center justify-center text-white shrink-0">
-                          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                          </svg>
+                {effectiveProject.brochureUrl && (() => {
+                  const primaryBrochure = effectiveProject.brochureItems?.[0] || {
+                    label: `${project.shortName || project.name} Brochure`,
+                    url: effectiveProject.brochureUrl,
+                    isPdf: isPdfAsset(effectiveProject.brochureUrl),
+                    isExternal: false,
+                  };
+                  const downloadProps = getDocumentDownloadProps(
+                    primaryBrochure.url,
+                    primaryBrochure.label,
+                    primaryBrochure.isExternal,
+                    primaryBrochure.isPdf
+                  );
+
+                  return (
+                    <div className="p-4 sm:p-5 rounded-xl bg-white/5 border border-white/10 flex flex-col gap-3.5">
+                      <div className="flex items-center justify-between gap-4">
+                        <div className="flex items-center gap-3.5 min-w-0">
+                          <div className="w-10 h-10 rounded-full bg-white/15 flex items-center justify-center text-white shrink-0">
+                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-[11px] tracking-wider uppercase text-white/60">Project Brochure</p>
+                            <p className="text-[15px] sm:text-[16px] font-medium text-white leading-snug">
+                              {primaryBrochure.label || `${project.shortName || project.name} Brochure`}
+                            </p>
+                          </div>
                         </div>
-                        <div>
-                          <p className="text-[11px] tracking-wider uppercase text-white/60">Project Brochure</p>
-                          <p className="text-[15px] sm:text-[16px] font-medium text-white">{project.shortName || project.name} Brochure</p>
+                        
+                        {/* View & Download Buttons */}
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button 
+                            type="button"
+                            onClick={scrollToBrochureSection}
+                            className="px-3.5 py-2 rounded-lg bg-accent hover:bg-accent/90 text-white text-[12px] font-medium transition-all shrink-0 cursor-pointer flex items-center gap-1.5 shadow-sm"
+                          >
+                            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            </svg>
+                            <span>View</span>
+                          </button>
+                          <a
+                            href={downloadProps.href}
+                            download={downloadProps.download}
+                            target={downloadProps.target}
+                            rel={downloadProps.rel}
+                            className="px-3 py-2 rounded-lg bg-white/15 hover:bg-white text-white hover:text-ink text-[12px] font-medium transition-all shrink-0 cursor-pointer"
+                            title={downloadProps.isOpenOnly ? 'Open Brochure' : 'Download Brochure'}
+                          >
+                            {downloadProps.isOpenOnly ? 'Open' : 'Download'}
+                          </a>
                         </div>
                       </div>
-                      
-                      {/* View & Download Buttons */}
-                      <div className="flex items-center gap-2">
-                        <button 
-                          type="button"
-                          onClick={scrollToBrochureSection}
-                          className="px-3.5 py-2 rounded-lg bg-accent hover:bg-accent/90 text-white text-[12px] font-medium transition-all shrink-0 cursor-pointer flex items-center gap-1.5 shadow-sm"
-                        >
-                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                          </svg>
-                          <span>View</span>
-                        </button>
-                        <a
-                          href={effectiveProject.brochureUrl}
-                          download
-                          className="px-3 py-2 rounded-lg bg-white/15 hover:bg-white text-white hover:text-ink text-[12px] font-medium transition-all shrink-0 cursor-pointer"
-                          title="Download PDF"
-                        >
-                          Download
-                        </a>
-                      </div>
-                    </div>
 
                     {/* Share Action Row: WhatsApp & Copy Link */}
                     <div className="pt-2.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
@@ -1198,7 +1220,8 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
                       </div>
                     </div>
                   </div>
-                )}
+                  );
+                })()}
 
                 <a 
                   href={siteConfig.whatsappUrl} 

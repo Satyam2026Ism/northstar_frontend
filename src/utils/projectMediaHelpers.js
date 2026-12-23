@@ -15,6 +15,81 @@ export function isPdfAsset(url = '', mimeType = '') {
   return mimeType === 'application/pdf' || /\.pdf(?:[?#]|$)/i.test(String(url || '').trim());
 }
 
+/**
+ * Builds anchor props (`href`, `download`, `target`, `rel`) so same-origin PDFs,
+ * Supabase Storage uploads, and external links download or open without losing
+ * the active Northstar page tab.
+ */
+export function getDocumentDownloadProps(
+  url = '',
+  label = 'Brochure',
+  isExternal = false,
+  isPdf = false
+) {
+  const raw = String(url || '').trim();
+  if (!raw || raw === '#') {
+    return { href: '#', isOpenOnly: false };
+  }
+
+  const sanitizedBase =
+    String(label || 'Brochure')
+      .trim()
+      .replace(/[\\/:*?"<>|]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim() || 'Brochure';
+
+  let ext = '';
+  try {
+    const parsedForExt = new URL(raw, 'https://northstarhomes.in');
+    const match = parsedForExt.pathname.match(/(\.[a-z0-9]{2,5})$/i);
+    if (match) ext = match[1].toLowerCase();
+  } catch {
+    ext = '';
+  }
+  if (!ext && (isPdf || isPdfAsset(raw))) {
+    ext = '.pdf';
+  }
+  const filename =
+    ext && !sanitizedBase.toLowerCase().endsWith(ext) ? `${sanitizedBase}${ext}` : sanitizedBase;
+
+  if (raw.startsWith('/')) {
+    return {
+      href: raw,
+      download: filename,
+      isOpenOnly: false,
+    };
+  }
+
+  try {
+    const parsed = new URL(raw);
+    const isSupabasePublic =
+      /\.supabase\.co$/i.test(parsed.hostname) &&
+      parsed.pathname.includes('/storage/v1/object/public/');
+
+    if (isSupabasePublic) {
+      parsed.searchParams.set('download', filename);
+      return {
+        href: parsed.toString(),
+        download: filename,
+        target: '_blank',
+        rel: 'noopener noreferrer',
+        isOpenOnly: false,
+      };
+    }
+  } catch {
+    // Fall back to raw URL
+  }
+
+  const isExternalLinkOnly = Boolean(isExternal && !isPdf && !isPdfAsset(raw));
+  return {
+    href: raw,
+    download: isExternalLinkOnly ? undefined : filename,
+    target: '_blank',
+    rel: 'noopener noreferrer',
+    isOpenOnly: isExternalLinkOnly,
+  };
+}
+
 export function extractYouTubeVideoId(rawInput) {
   const raw = String(rawInput || '').trim();
   if (!raw) return '';

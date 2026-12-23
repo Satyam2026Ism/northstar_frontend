@@ -238,7 +238,7 @@ export default function ProjectMediaAdminSection({ onStatusChange }) {
         <div className="lg:col-span-5 bg-white border border-line rounded-2xl p-6 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-[18px] font-medium text-ink">
-              {editingItem ? 'Edit Project Media / Plan' : 'Add Project Photo, Video or Plan'}
+              {editingItem ? 'Edit Project Media / Plan' : 'Add Project Media, Plan or Brochure'}
             </h2>
             {editingItem && (
               <button

@@ -140,11 +140,16 @@ async function apiRequest(path, { method = 'GET', body, token, isFormData = fals
     headers['Content-Type'] = 'application/json';
   }
 
-  const res = await fetch(`${GALLERY_API_URL}${path}`, {
+  const fetchOptions = {
     method,
     headers,
     body: isFormData ? body : body !== undefined ? JSON.stringify(body) : undefined,
-  });
+  };
+  if (method === 'GET') {
+    fetchOptions.cache = 'no-store';
+  }
+
+  const res = await fetch(`${GALLERY_API_URL}${path}`, fetchOptions);
 
   let data = null;
   try {

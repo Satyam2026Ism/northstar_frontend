@@ -11,6 +11,7 @@ import TimelineAdminSection from './TimelineAdminSection';
 import BlogAdminSection from './BlogAdminSection';
 import ProjectProgressAdminSection from './ProjectProgressAdminSection';
 import ProjectMediaAdminSection from './ProjectMediaAdminSection';
+import ProjectBrochureAdminSection from './ProjectBrochureAdminSection';
 import CareersAdminSection from './CareersAdminSection';
 import AwardsAdminSection from './AwardsAdminSection';
 import TestimonialsAdminSection from './TestimonialsAdminSection';
@@ -65,6 +66,13 @@ const ADMIN_TABS = {
     previewHref: '/project/sanctuary',
     previewLabel: 'View Project Page →',
   },
+  brochures: {
+    id: 'brochures',
+    label: 'Project Brochures',
+    heading: 'Manage Project Brochures',
+    previewHref: '/project/sanctuary?tab=brochure',
+    previewLabel: 'View Project Brochure →',
+  },
   careers: {
     id: 'careers',
     label: 'Careers',
@@ -100,6 +108,7 @@ const ADMIN_SECTION_COMPONENTS = {
   blogs: BlogAdminSection,
   progress: ProjectProgressAdminSection,
   projectMedia: ProjectMediaAdminSection,
+  brochures: ProjectBrochureAdminSection,
   careers: CareersAdminSection,
   awards: AwardsAdminSection,
   testimonials: TestimonialsAdminSection,
