@@ -38,7 +38,7 @@ export const PROJECT_SEO = {
     name: 'Northstar Golden Valley',
     title: 'Northstar Golden Valley | Gated Community Apartments in Madhurawada, Vizag',
     description:
-      'Northstar Golden Valley is a 544-family gated community in Madhurawada, Visakhapatnam with a 35,000 Sft clubhouse near the IT corridor, NH-16, and the coast.',
+      'Northstar Golden Valley is a 476-family gated community in Madhurawada, Visakhapatnam with a 41,800 Sft clubhouse near the IT corridor, NH-16, and the coast.',
     location: 'Madhurawada, Visakhapatnam',
     type: 'Gated Community Apartments',
   },

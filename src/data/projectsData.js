@@ -843,11 +843,11 @@ const rawProjectsData = {
       { label: 'Status', value: 'Ongoing' },
       { label: 'Project Type', value: 'Residential Apartments' },
       { label: 'Land Extent', value: '5.22 Acres' },
-      { label: 'Total Apartments', value: '544 Apartments' },
+      { label: 'Total Apartments', value: '476 Apartments' },
       { label: 'Home Types', value: '3 BHK & 3.5 BHK' },
       { label: 'Unit Sizes', value: '1,540 – 2,240 Sft' },
       { label: 'Structure', value: 'Cellar + Stilt + 26 Floors' },
-      { label: 'Clubhouse', value: '35,000 Sft' }
+      { label: 'Clubhouse', value: '41,800 Sft' }
     ],
 
     narrative: [
@@ -877,7 +877,7 @@ const rawProjectsData = {
         tag: 'Community & Amenities',
         headline: 'A Well-Planned Community for a Better Way of Living.',
         paragraphs: [
-          'A 35,000 Sft clubhouse, two OSR open spaces, a swimming pool, cricket nets, yoga deck, walking track and EV charging bring full-community living to 544 families.',
+          'A 41,800 Sft clubhouse, two OSR open spaces, a swimming pool, cricket nets, yoga deck, walking track and EV charging bring full-community living to 476 families.',
           'A minimart, reading room, business lounge, guest rooms and senior citizen area ensure that the community is planned for every stage of life.',
           'Everything a neighbourhood needs — built into one address.'
         ],
@@ -889,7 +889,7 @@ const rawProjectsData = {
     photoSlides: [
       {
         title: 'Northstar Golden Valley · Dusk Elevation',
-        caption: 'Twin 26-floor residential towers, 35,000 Sft clubhouse and grand entrance gateway at sunset',
+        caption: 'Twin 26-floor residential towers, 41,800 Sft clubhouse and grand entrance gateway at sunset',
         image: imgGoldenValley
       },
       {
@@ -903,7 +903,7 @@ const rawProjectsData = {
         image: imgGoldenValley3
       },
       {
-        title: 'Golden Valley · 35,000 Sft Clubhouse',
+        title: 'Golden Valley · 41,800 Sft Clubhouse',
         caption: 'Dedicated lifestyle clubhouse surrounded by lush greens and active jogging trails',
         image: imgGoldenValley4
       },
@@ -923,7 +923,7 @@ const rawProjectsData = {
       {
         title: 'Clubhouse Facilities',
         badge: 'Club Experience',
-        items: ['35,000 Sft Clubhouse', 'Party Hall', 'Business Lounge', 'Reading Room', 'Minimart', 'Guest Room', 'Kids\' Games Room', 'Indoor Games']
+        items: ['41,800 Sft Clubhouse', 'Party Hall', 'Business Lounge', 'Reading Room', 'Minimart', 'Guest Room', 'Kids\' Games Room', 'Indoor Games']
       },
       {
         title: 'Wellness & Fitness',
