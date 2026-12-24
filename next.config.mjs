@@ -12,6 +12,20 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
+  async headers() {
+    return [
+      {
+        source: '/brochures/golden-valley.pdf',
+        has: [{ type: 'query', key: 'download' }],
+        headers: [
+          {
+            key: 'Content-Disposition',
+            value: 'attachment; filename="Northstar-Golden-Valley-Brochure.pdf"',
+          },
+        ],
+      },
+    ];
+  },
   async rewrites() {
     return [
       {

@@ -698,6 +698,66 @@ export default function ExploreExperience({ project, activeTab: controlledTab, o
 
         {/* 5. BROCHURE TAB */}
         {activeTab === 'brochure' && (() => {
+          if (project.interactiveBrochureUrl) {
+            return (
+              <div className="w-[86vw] sm:w-[87vw] lg:w-[88vw] max-w-[1400px] mx-auto rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl relative border border-line bg-white grid grid-cols-1 lg:grid-cols-12">
+                <div className="lg:col-span-6 relative min-h-[280px] sm:min-h-[380px] bg-[#2b4437]">
+                  {project.heroImage && (
+                    <img
+                      src={project.heroImage}
+                      alt={`${project.name} Interactive Brochure`}
+                      className="w-full h-full object-cover"
+                    />
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#21362b]/90 via-[#2b4437]/25 to-transparent" />
+                  <div className="absolute bottom-6 left-6 right-6 text-white">
+                    <span className="inline-block px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm border border-white/25 text-[10.5px] font-semibold tracking-[0.18em] uppercase mb-2">
+                      50-Page Flipbook &middot; PDF Download
+                    </span>
+                    <p className="text-[22px] sm:text-[26px] font-body font-normal leading-tight text-white">
+                      {project.shortName || project.name} E-Brochure
+                    </p>
+                  </div>
+                </div>
+                <div className="lg:col-span-6 p-8 sm:p-12 flex flex-col justify-center items-start text-left bg-[#F8F6F2]">
+                  <span className="text-[11px] tracking-[0.24em] uppercase font-semibold text-accent mb-2 font-body">
+                    Official Digital Edition
+                  </span>
+                  <h3 className="text-[28px] sm:text-[34px] font-body font-normal text-[#07294A] leading-tight mb-4">
+                    Explore &amp; Download the {project.shortName || project.name} Brochure
+                  </h3>
+                  <p className="text-[14.5px] text-muted font-light leading-relaxed mb-7 max-w-lg">
+                    Complete a quick one-time registration on our brochure portal to view the full 50-page interactive flipbook and download the official PDF.
+                  </p>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <a
+                      href={project.interactiveBrochureUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-7 py-3.5 rounded-full bg-[#07294A] hover:bg-[#0B6FB5] text-white text-[12px] tracking-[0.16em] uppercase font-semibold shadow-md transition-all inline-flex items-center gap-2"
+                    >
+                      <span>Open Interactive Brochure</span>
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                      </svg>
+                    </a>
+                    <a
+                      href={project.interactiveBrochureUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-6 py-3.5 rounded-full bg-white border border-line hover:border-accent text-[#07294A] hover:text-accent text-[12px] tracking-[0.16em] uppercase font-semibold transition-all inline-flex items-center gap-2"
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                      </svg>
+                      <span>Download PDF</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            );
+          }
+
           const brochures =
             project.brochureItems?.length > 0
               ? project.brochureItems

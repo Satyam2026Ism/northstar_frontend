@@ -104,8 +104,11 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
 
   // URL generator for sharing direct access to brochure section
   const getShareableBrochureUrl = () => {
+    if (project.interactiveBrochureUrl) {
+      return project.interactiveBrochureUrl;
+    }
     const origin = typeof window !== 'undefined' ? window.location.origin : 'https://northstarhomes.in';
-  return `${origin}/project/${project.id}?tab=brochure`;
+    return `${origin}/project/${project.id}?tab=brochure`;
   };
 
   // Brochure share handlers
@@ -1164,27 +1167,56 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
                         
                         {/* View & Download Buttons */}
                         <div className="flex items-center gap-2 shrink-0">
-                          <button 
-                            type="button"
-                            onClick={scrollToBrochureSection}
-                            className="px-3.5 py-2 rounded-lg bg-accent hover:bg-accent/90 text-white text-[12px] font-medium transition-all shrink-0 cursor-pointer flex items-center gap-1.5 shadow-sm"
-                          >
-                            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                            </svg>
-                            <span>View</span>
-                          </button>
-                          <a
-                            href={downloadProps.href}
-                            download={downloadProps.download}
-                            target={downloadProps.target}
-                            rel={downloadProps.rel}
-                            className="px-3 py-2 rounded-lg bg-white/15 hover:bg-white text-white hover:text-ink text-[12px] font-medium transition-all shrink-0 cursor-pointer"
-                            title={downloadProps.isOpenOnly ? 'Open Brochure' : 'Download Brochure'}
-                          >
-                            {downloadProps.isOpenOnly ? 'Open' : 'Download'}
-                          </a>
+                          {effectiveProject.interactiveBrochureUrl ? (
+                            <>
+                              <a
+                                href={effectiveProject.interactiveBrochureUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="px-3.5 py-2 rounded-lg bg-accent hover:bg-accent/90 text-white text-[12px] font-medium transition-all shrink-0 cursor-pointer flex items-center gap-1.5 shadow-sm"
+                                title="Open Interactive Brochure"
+                              >
+                                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                                <span>View</span>
+                              </a>
+                              <a
+                                href={effectiveProject.interactiveBrochureUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="px-3 py-2 rounded-lg bg-white/15 hover:bg-white text-white hover:text-ink text-[12px] font-medium transition-all shrink-0 cursor-pointer"
+                                title="Register to View & Download Brochure"
+                              >
+                                Download
+                              </a>
+                            </>
+                          ) : (
+                            <>
+                              <button 
+                                type="button"
+                                onClick={scrollToBrochureSection}
+                                className="px-3.5 py-2 rounded-lg bg-accent hover:bg-accent/90 text-white text-[12px] font-medium transition-all shrink-0 cursor-pointer flex items-center gap-1.5 shadow-sm"
+                              >
+                                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                                <span>View</span>
+                              </button>
+                              <a
+                                href={downloadProps.href}
+                                download={downloadProps.download}
+                                target={downloadProps.target}
+                                rel={downloadProps.rel}
+                                className="px-3 py-2 rounded-lg bg-white/15 hover:bg-white text-white hover:text-ink text-[12px] font-medium transition-all shrink-0 cursor-pointer"
+                                title={downloadProps.isOpenOnly ? 'Open Brochure' : 'Download Brochure'}
+                              >
+                                {downloadProps.isOpenOnly ? 'Open' : 'Download'}
+                              </a>
+                            </>
+                          )}
                         </div>
                       </div>
 

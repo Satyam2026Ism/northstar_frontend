@@ -831,6 +831,7 @@ const rawProjectsData = {
     permitLabel: 'Building Permit No.',
     permitNo: '1086/1635/B/Z1/M-5/2019',
     brochureUrl: '/brochures/golden-valley.pdf',
+    interactiveBrochureUrl: 'https://gv.northstarhomes.in/',
     floorPlanImages: [{"label": "GV Tower A Floor Layout", "url": "/floor-plans/golden-valley/GV_Tower_A_Floor_Layout.jpg"}, {"label": "GV Tower B Floor Layout", "url": "/floor-plans/golden-valley/GV_Tower_B_Floor_Layout.jpg"}],
     unitPlanImages: [{"label": "GV Tower A Type E1", "url": "/unit-plans/golden-valley/GV_Tower_A_Type_E1.png"}, {"label": "GV Tower A Type E2", "url": "/unit-plans/golden-valley/GV_Tower_A_Type_E2.png"}, {"label": "GV Tower A Type E3", "url": "/unit-plans/golden-valley/GV_Tower_A_Type_E3.png"}, {"label": "GV TOWER A Type W1", "url": "/unit-plans/golden-valley/GV_TOWER_A_Type_W1.png"}, {"label": "GV TOWER A Type W2", "url": "/unit-plans/golden-valley/GV_TOWER_A_Type_W2.png"}, {"label": "GV Tower A Type W3", "url": "/unit-plans/golden-valley/GV_Tower_A_Type_W3.png"}, {"label": "GV-Tower B-Type E1", "url": "/unit-plans/golden-valley/GV-Tower_B-Type_E1.png"}, {"label": "GV-Tower B-Type E2", "url": "/unit-plans/golden-valley/GV-Tower_B-Type_E2.png"}, {"label": "GV-Tower B-Type W1", "url": "/unit-plans/golden-valley/GV-Tower_B-Type_W1.png"}, {"label": "GV-Tower B-Type W2", "url": "/unit-plans/golden-valley/GV-Tower_B-Type_W2.png"}],
     projectLink: '#',
