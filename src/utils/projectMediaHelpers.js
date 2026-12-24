@@ -304,7 +304,7 @@ export function buildEffectiveProject(project, cmsMediaItems = [], hiddenMediaKe
     label: item.title || `${project.shortName || project.name} Walkthrough`,
     caption: item.subtitle || '',
     url: item.url,
-    youtubeId: item.youtubeId || '',
+    youtubeId: item.youtubeId || extractYouTubeVideoId(item.url),
     isMp4: /\.mp4(?:[?#]|$)/i.test(item.url || ''),
     isCms: true,
   }));
@@ -353,6 +353,7 @@ export function buildEffectiveProject(project, cmsMediaItems = [], hiddenMediaKe
     label: item.title || 'Floor Plan',
     url: item.url,
     isPdf: isPdfAsset(item.url, item.mimeType),
+    isExternal: item.mimeType === 'link/external',
   }));
   const visibleBuiltInFloorPlans = (project.floorPlanImages || []).filter(
     (_, idx) => !hiddenMediaKeys.has(`${project.id}::floorplan::${idx}`)
@@ -364,6 +365,7 @@ export function buildEffectiveProject(project, cmsMediaItems = [], hiddenMediaKe
     label: item.title || 'Unit Plan',
     url: item.url,
     isPdf: isPdfAsset(item.url, item.mimeType),
+    isExternal: item.mimeType === 'link/external',
   }));
   const visibleBuiltInUnitPlans = (project.unitPlanImages || []).filter(
     (_, idx) => !hiddenMediaKeys.has(`${project.id}::unitplan::${idx}`)

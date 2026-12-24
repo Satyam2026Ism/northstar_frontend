@@ -123,10 +123,19 @@ export default function ProjectDetail({ projectId = 'sanctuary' }) {
     return `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
   };
 
-  // Auto-scroll to brochure if URL has tab=brochure or #brochure
+  // Auto-scroll to the Experience section when URL specifies ?tab=<id> or #brochure
   useEffect(() => {
-    if (window.location.hash.includes('brochure') || window.location.search.includes('tab=brochure')) {
-      setActiveExperienceTab('brochure');
+    const validTabs = ['photos', 'videos', 'masterplan', 'floorplan', 'unitplan', 'brochure'];
+    const params = new URLSearchParams(window.location.search);
+    const requestedTab = (params.get('tab') || '').toLowerCase();
+    const matchedTab = validTabs.includes(requestedTab)
+      ? requestedTab
+      : window.location.hash.includes('brochure')
+        ? 'brochure'
+        : '';
+
+    if (matchedTab) {
+      setActiveExperienceTab(matchedTab);
       setTimeout(() => {
         const el = document.getElementById('experience');
         if (el) {

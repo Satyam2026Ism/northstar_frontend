@@ -30,6 +30,15 @@ const PROJECT_OPTIONS = Object.values(projectsData)
 const PROJECT_NAME_MAP = Object.fromEntries(PROJECT_OPTIONS.map((p) => [p.id, p.name]));
 const BUILT_IN_MEDIA_ITEMS = getBuiltInProjectMediaItems(projectsData);
 
+const SECTION_TO_TAB_MAP = {
+  photo: 'photos',
+  video: 'videos',
+  masterplan: 'masterplan',
+  floorplan: 'floorplan',
+  unitplan: 'unitplan',
+  brochure: 'brochure',
+};
+
 const INITIAL_FORM = {
   projectId: PROJECT_OPTIONS[0]?.id || 'sanctuary',
   section: 'photo',
@@ -520,10 +529,10 @@ export default function ProjectMediaAdminSection({ onStatusChange }) {
 
                       <div className="flex items-center justify-between pt-2 border-t border-line">
                         <Link
-                          href={`/project/${item.projectId}`}
+                          href={`/project/${item.projectId}?tab=${SECTION_TO_TAB_MAP[item.section] || 'photos'}`}
                           className="text-[11px] text-[#0B6FB5] hover:underline"
                         >
-                          Open Project →
+                          Open Tab →
                         </Link>
                         <div className="flex items-center gap-2">
                           <button

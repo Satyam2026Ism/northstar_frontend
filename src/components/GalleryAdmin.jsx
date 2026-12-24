@@ -62,8 +62,8 @@ const ADMIN_TABS = {
   projectMedia: {
     id: 'projectMedia',
     label: 'Project Media & Plans',
-    heading: 'Manage Project Photos, Videos & Plans',
-    previewHref: '/project/sanctuary',
+    heading: 'Manage Project Photos, Videos, Plans & Brochures',
+    previewHref: '/project/sanctuary?tab=photos',
     previewLabel: 'View Project Page →',
   },
   brochures: {

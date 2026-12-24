@@ -342,7 +342,7 @@ export default function ExploreExperience({ project, activeTab: controlledTab, o
             <div className="w-[86vw] sm:w-[87vw] lg:w-[88vw] max-w-[1400px] mx-auto aspect-[16/9] rounded-2xl sm:rounded-3xl border border-line bg-white shadow-sm flex flex-col items-center justify-center p-8 text-center">
               <p className="text-[18px] text-[#07294A] font-medium mb-2">No experience photos added yet</p>
               <p className="text-[13.5px] text-muted max-w-md mb-5">
-                Upload new photos in #admin → Project Media & Plans or request a visual tour from our team.
+                Upload new photos in /admin → Project Media & Plans or request a visual tour from our team.
               </p>
               <a
                 href="#enquire"
