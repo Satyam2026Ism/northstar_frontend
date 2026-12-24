@@ -268,6 +268,25 @@ export function getBuiltInProjectMediaItems(projectsMap) {
   return rows;
 }
 
+function mergeOrderedMedia(cmsEntries = [], builtInEntries = []) {
+  const combined = [
+    ...cmsEntries.map((entry, idx) => ({
+      data: entry.data,
+      order: Number.isFinite(Number(entry.sortOrder)) ? Number(entry.sortOrder) : 0,
+      isBuiltIn: 0,
+      tie: idx,
+    })),
+    ...builtInEntries.map((entry) => ({
+      data: entry.data,
+      order: Number.isFinite(Number(entry.order)) ? Number(entry.order) : 0,
+      isBuiltIn: 1,
+      tie: Number.isFinite(Number(entry.order)) ? Number(entry.order) : 0,
+    })),
+  ];
+  combined.sort((a, b) => a.order - b.order || a.isBuiltIn - b.isBuiltIn || a.tie - b.tie);
+  return combined.map((entry) => entry.data);
+}
+
 /**
  * Merges static project data with CMS project-media records and deleted built-in keys.
  */
@@ -289,36 +308,46 @@ export function buildEffectiveProject(project, cmsMediaItems = [], hiddenMediaKe
 
   // 1. Experience Photos
   const defaultBuiltInPhotos = getDefaultProjectPhotoSlides(project);
-  const visibleBuiltInPhotos = defaultBuiltInPhotos.filter(
-    (_, idx) => !hiddenMediaKeys.has(`${project.id}::photo::${idx}`)
-  );
+  const visibleBuiltInPhotos = defaultBuiltInPhotos
+    .map((data, idx) => ({ data, order: idx }))
+    .filter(({ order }) => !hiddenMediaKeys.has(`${project.id}::photo::${order}`));
   const cmsPhotos = cmsBySection.photo.map((item) => ({
-    title: item.title || `${project.name} · Gallery Photo`,
-    caption: item.subtitle || project.location || '',
-    image: item.url,
+    sortOrder: item.sortOrder ?? 0,
+    data: {
+      title: item.title || `${project.name} · Gallery Photo`,
+      caption: item.subtitle || project.location || '',
+      image: item.url,
+    },
   }));
-  const resolvedPhotoSlides = [...cmsPhotos, ...visibleBuiltInPhotos];
+  const resolvedPhotoSlides = mergeOrderedMedia(cmsPhotos, visibleBuiltInPhotos);
 
   // 2. Experience Videos
   const cmsVideos = cmsBySection.video.map((item) => ({
-    label: item.title || `${project.shortName || project.name} Walkthrough`,
-    caption: item.subtitle || '',
-    url: item.url,
-    youtubeId: item.youtubeId || extractYouTubeVideoId(item.url),
-    isMp4: /\.mp4(?:[?#]|$)/i.test(item.url || ''),
-    isCms: true,
+    sortOrder: item.sortOrder ?? 0,
+    data: {
+      label: item.title || `${project.shortName || project.name} Walkthrough`,
+      caption: item.subtitle || '',
+      url: item.url,
+      youtubeId: item.youtubeId || extractYouTubeVideoId(item.url),
+      isMp4: /\.mp4(?:[?#]|$)/i.test(item.url || ''),
+      isCms: true,
+    },
   }));
   const builtInVideos = [];
   if (project.heroVideo && !hiddenMediaKeys.has(`${project.id}::heroVideo`)) {
     builtInVideos.push({
-      label: `${project.shortName || project.name} Video Walkthrough`,
-      caption: 'Walkthrough video',
-      url: project.heroVideo,
-      poster: project.heroImage,
-      youtubeId: '',
-      isMp4: true,
+      order: 0,
+      data: {
+        label: `${project.shortName || project.name} Video Walkthrough`,
+        caption: 'Walkthrough video',
+        url: project.heroVideo,
+        poster: project.heroImage,
+        youtubeId: '',
+        isMp4: true,
+      },
     });
   }
+  const experienceVideos = mergeOrderedMedia(cmsVideos, builtInVideos);
   const builtInWalkthroughLink =
     project.walkthroughVideoLink &&
     project.walkthroughVideoLink !== '#' &&
@@ -327,20 +356,28 @@ export function buildEffectiveProject(project, cmsMediaItems = [], hiddenMediaKe
       : '';
 
   // 3. Master Plans
-  const masterPlans = cmsBySection.masterplan.map((item) => ({
-    label: item.title || `${project.shortName || project.name} Master Plan`,
-    url: item.url,
-    isPdf: isPdfAsset(item.url, item.mimeType),
-    isExternal: item.mimeType === 'link/external',
+  const cmsMasterPlans = cmsBySection.masterplan.map((item) => ({
+    sortOrder: item.sortOrder ?? 0,
+    data: {
+      label: item.title || `${project.shortName || project.name} Master Plan`,
+      url: item.url,
+      isPdf: isPdfAsset(item.url, item.mimeType),
+      isExternal: item.mimeType === 'link/external',
+    },
   }));
+  const builtInMasterPlans = [];
   if (project.masterPlanImage && !hiddenMediaKeys.has(`${project.id}::masterPlanImage`)) {
-    masterPlans.push({
-      label: `${project.shortName || project.name} Official Master Plan`,
-      url: project.masterPlanImage,
-      isPdf: isPdfAsset(project.masterPlanImage),
-      isExternal: false,
+    builtInMasterPlans.push({
+      order: 0,
+      data: {
+        label: `${project.shortName || project.name} Official Master Plan`,
+        url: project.masterPlanImage,
+        isPdf: isPdfAsset(project.masterPlanImage),
+        isExternal: false,
+      },
     });
   }
+  const masterPlans = mergeOrderedMedia(cmsMasterPlans, builtInMasterPlans);
   const builtInMasterPlanLink =
     project.masterPlanLink &&
     project.masterPlanLink !== '#' &&
@@ -350,53 +387,67 @@ export function buildEffectiveProject(project, cmsMediaItems = [], hiddenMediaKe
 
   // 4. Floor / Plot / Villa Plans
   const cmsFloorPlans = cmsBySection.floorplan.map((item) => ({
-    label: item.title || 'Floor Plan',
-    url: item.url,
-    isPdf: isPdfAsset(item.url, item.mimeType),
-    isExternal: item.mimeType === 'link/external',
+    sortOrder: item.sortOrder ?? 0,
+    data: {
+      label: item.title || 'Floor Plan',
+      url: item.url,
+      isPdf: isPdfAsset(item.url, item.mimeType),
+      isExternal: item.mimeType === 'link/external',
+    },
   }));
-  const visibleBuiltInFloorPlans = (project.floorPlanImages || []).filter(
-    (_, idx) => !hiddenMediaKeys.has(`${project.id}::floorplan::${idx}`)
-  );
-  const floorPlanImages = [...cmsFloorPlans, ...visibleBuiltInFloorPlans];
+  const visibleBuiltInFloorPlans = (project.floorPlanImages || [])
+    .map((data, idx) => ({ data, order: idx }))
+    .filter(({ order }) => !hiddenMediaKeys.has(`${project.id}::floorplan::${order}`));
+  const floorPlanImages = mergeOrderedMedia(cmsFloorPlans, visibleBuiltInFloorPlans);
 
   // 5. Unit Plans
   const cmsUnitPlans = cmsBySection.unitplan.map((item) => ({
-    label: item.title || 'Unit Plan',
-    url: item.url,
-    isPdf: isPdfAsset(item.url, item.mimeType),
-    isExternal: item.mimeType === 'link/external',
+    sortOrder: item.sortOrder ?? 0,
+    data: {
+      label: item.title || 'Unit Plan',
+      url: item.url,
+      isPdf: isPdfAsset(item.url, item.mimeType),
+      isExternal: item.mimeType === 'link/external',
+    },
   }));
-  const visibleBuiltInUnitPlans = (project.unitPlanImages || []).filter(
-    (_, idx) => !hiddenMediaKeys.has(`${project.id}::unitplan::${idx}`)
-  );
-  const unitPlanImages = [...cmsUnitPlans, ...visibleBuiltInUnitPlans];
+  const visibleBuiltInUnitPlans = (project.unitPlanImages || [])
+    .map((data, idx) => ({ data, order: idx }))
+    .filter(({ order }) => !hiddenMediaKeys.has(`${project.id}::unitplan::${order}`));
+  const unitPlanImages = mergeOrderedMedia(cmsUnitPlans, visibleBuiltInUnitPlans);
 
   // 6. Brochures
-  const brochureItems = cmsBySection.brochure.map((item) => ({
-    label: item.title || `${project.shortName || project.name} Brochure`,
-    url: item.url,
-    isPdf: isPdfAsset(item.url, item.mimeType),
-    isExternal: item.mimeType === 'link/external',
+  const cmsBrochures = cmsBySection.brochure.map((item) => ({
+    sortOrder: item.sortOrder ?? 0,
+    data: {
+      label: item.title || `${project.shortName || project.name} Brochure`,
+      url: item.url,
+      isPdf: isPdfAsset(item.url, item.mimeType),
+      isExternal: item.mimeType === 'link/external',
+    },
   }));
+  const builtInBrochures = [];
   if (
     project.brochureUrl &&
     project.brochureUrl !== '#' &&
     !hiddenMediaKeys.has(`${project.id}::brochure`)
   ) {
-    brochureItems.push({
-      label: `${project.shortName || project.name} Official Brochure`,
-      url: project.brochureUrl,
-      isPdf: isPdfAsset(project.brochureUrl),
-      isExternal: false,
+    builtInBrochures.push({
+      order: 0,
+      data: {
+        label: `${project.shortName || project.name} Official Brochure`,
+        url: project.brochureUrl,
+        isPdf: isPdfAsset(project.brochureUrl),
+        isExternal: false,
+      },
     });
   }
+  const brochureItems = mergeOrderedMedia(cmsBrochures, builtInBrochures);
 
   return {
     ...project,
     photoSlides: resolvedPhotoSlides,
     hasBuiltInPhotosSuppressed: defaultBuiltInPhotos.length > 0 && resolvedPhotoSlides.length === 0,
-    experienceVideos: [...cmsVideos, ...builtInVideos],
+    experienceVideos,
     walkthroughVideoLink: builtInWalkthroughLink || '',
     masterPlanItems: masterPlans,
     masterPlanImage: masterPlans[0]?.url || '',

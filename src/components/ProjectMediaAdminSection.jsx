@@ -422,6 +422,9 @@ export default function ProjectMediaAdminSection({ onStatusChange }) {
                 onChange={(e) => setForm((prev) => ({ ...prev, sortOrder: e.target.value }))}
                 className="w-32 px-3.5 py-2 rounded-lg border border-line bg-[#F8FAFC] text-[13.5px] text-ink focus:outline-none focus:border-accent"
               />
+              <p className="text-[11px] text-muted mt-1 leading-snug">
+                Built-in items sit at slots 0, 1, 2&hellip; Use 0 for first, a matching slot number (e.g. 5) to replace a hidden item&apos;s spot, or 99 for last.
+              </p>
             </div>
 
             <button
@@ -514,6 +517,9 @@ export default function ProjectMediaAdminSection({ onStatusChange }) {
                       )}
                       <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-white/95 text-[#07294A] text-[10px] font-semibold tracking-wider uppercase shadow-sm">
                         {PROJECT_NAME_MAP[item.projectId] || item.projectId} &middot; {secLabel}
+                      </span>
+                      <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-[#07294A]/90 text-white text-[10px] font-semibold tracking-wider uppercase shadow-sm">
+                        Order: {item.sortOrder ?? 0}
                       </span>
                     </div>
 
