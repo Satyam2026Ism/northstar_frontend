@@ -1,6 +1,6 @@
 const TOKEN_STORAGE_KEY = 'northstar_gallery_admin_token';
 export const MAX_CMS_IMAGE_BYTES = 10 * 1024 * 1024;
-export const MAX_CMS_MEDIA_BYTES = 15 * 1024 * 1024;
+export const MAX_CMS_MEDIA_BYTES = 50 * 1024 * 1024;
 const ALLOWED_CMS_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const ALLOWED_CMS_MEDIA_TYPES = new Set([
   'image/jpeg',
@@ -31,7 +31,7 @@ export function validateCmsMediaFile(file, { allowPdf = true } = {}) {
       : 'Only JPG, PNG, and WEBP image files are allowed.';
   }
   if (file.size > maxBytes) {
-    return allowPdf ? 'File must be 15 MB or smaller.' : 'Image must be 10 MB or smaller.';
+    return allowPdf ? 'File must be 50 MB or smaller.' : 'Image must be 10 MB or smaller.';
   }
   return '';
 }

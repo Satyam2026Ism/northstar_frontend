@@ -545,7 +545,7 @@ export default function ProjectBrochureAdminSection({ onStatusChange }) {
 
           <div>
             <label className="block text-[11px] uppercase tracking-[0.16em] text-muted mb-1.5">
-              Upload Brochure File (PDF / Image, max 15 MB) {editingItem ? '(Optional)' : ''}
+              Upload Brochure File (PDF / Image, max 50 MB) {editingItem ? '(Optional)' : ''}
             </label>
             <input
               ref={fileInputRef}
@@ -591,7 +591,7 @@ export default function ProjectBrochureAdminSection({ onStatusChange }) {
               className="w-full px-3.5 py-2.5 rounded-xl border border-line bg-[#F8FAFC] text-[14px] text-ink focus:outline-none focus:border-accent"
             />
             <p className="mt-1 text-[11px] text-muted leading-relaxed">
-              For PDFs larger than 15 MB, upload the PDF to Google Drive or cloud storage and paste the public link above.
+              For PDFs larger than 50 MB, upload the PDF to Google Drive or cloud storage and paste the public link above.
             </p>
           </div>
 

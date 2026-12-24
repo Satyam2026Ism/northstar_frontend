@@ -379,7 +379,7 @@ export default function ProjectMediaAdminSection({ onStatusChange }) {
                         : 'Upload Photo (JPG, PNG, WEBP up to 10 MB) *'
                       : editingItem
                         ? 'Replace Image or PDF (optional)'
-                        : 'Upload Image or PDF (JPG, PNG, WEBP, PDF up to 15 MB)'}
+                        : 'Upload Image or PDF (JPG, PNG, WEBP, PDF up to 50 MB)'}
                   </label>
                   <input
                     ref={fileInputRef}
